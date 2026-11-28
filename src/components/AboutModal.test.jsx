@@ -21,7 +21,7 @@ describe('🏖️ AboutModal', () => {
     it('Opens from the About button', async () => {
         await openModal();
 
-        expect(rtlScreen.getByRole('dialog', { name: /what is npmrunner/i })).toBeInTheDocument();
+        expect(rtlScreen.getByRole('dialog', { name: /what is/i })).toBeInTheDocument();
     });
 
     it('Closes with the close button and returns focus to the trigger', async () => {

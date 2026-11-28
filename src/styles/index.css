@@ -597,6 +597,9 @@ body.light .code-bg {
 }
 
 .code-bg-column {
+    --column-duration: calc(var(--layer-speed) * var(--column-speed));
+    --column-delay: calc(var(--layer-speed) * var(--column-phase) * -1);
+
     position: absolute;
     top: 0;
     left: calc(var(--layer-shift) + 20% * var(--column-index));
@@ -608,7 +611,7 @@ body.light .code-bg {
     line-height: 1.6;
     white-space: pre;
     will-change: transform;
-    animation: code-bg-drift calc(var(--layer-speed) * var(--column-speed)) linear calc(var(--layer-speed) * var(--column-phase) * -1) infinite;
+    animation: code-bg-drift var(--column-duration) linear var(--column-delay) infinite;
 }
 
 .code-bg-column:nth-child(even) {

@@ -6,7 +6,17 @@ const FEATURES = [
     { icon: '📖', title: 'Docs next to code', text: 'The package README is rendered beside the editor, and the editor smartly picks a code sample from it to start with.' },
     { icon: '⚡', title: 'Instant experiments', text: 'Prototype a snippet, poke at an API or reproduce a bug without any setup.' },
     { icon: '🧪', title: 'Compare packages', text: 'Jump between packages quickly to see how each one behaves.' },
-    { icon: '🔒', title: 'Sandboxed runs', text: 'Your code runs in an isolated iframe and its output lands in the console.' },
+    {
+        icon: '🔒',
+        title: 'Sandboxed runs',
+        text: (
+            <>
+                Your code runs in an isolated{' '}
+                <a href="https://www.w3schools.com/tags/tag_iframe.asp" target="_blank" rel="noreferrer" className="about-link">iframe</a>{' '}
+                and its output lands in the console.
+            </>
+        )
+    },
     { icon: '🎓', title: 'Learn by doing', text: 'Great for learning a library: edit the examples and see what changes.' }
 ];
 
@@ -14,22 +24,6 @@ const STEPS = [
     'Search for any npm package.',
     'Tweak the starter code taken from its README.',
     'Hit ▶ Run and watch the console.'
-];
-
-const LIMITATIONS = [
-    {
-        id: 'node-apis',
-        content: (
-            <>
-                Native Node APIs (<code className="about-code">fs</code>, <code className="about-code">path</code>,{' '}
-                <code className="about-code">process</code>) are unavailable.
-            </>
-        )
-    },
-    {
-        id: 'node-runtime',
-        content: 'Some packages expect a Node runtime, so they may not work in the browser.'
-    }
 ];
 
 /**
@@ -120,11 +114,6 @@ const AboutModal = () => {
                         <ol className="about-steps">
                             {STEPS.map((step) => <li key={step}>{step}</li>)}
                         </ol>
-
-                        <h3 className="about-subtitle">Good to know</h3>
-                        <ul className="about-limits">
-                            {LIMITATIONS.map(({ id, content }) => <li key={id}><span>{content}</span></li>)}
-                        </ul>
 
                         <button type="button" className="about-confirm" onClick={closeModal}>Got it</button>
                         <p className="about-note">Not affiliated with npm, Inc.</p>

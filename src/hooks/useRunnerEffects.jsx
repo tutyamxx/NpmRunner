@@ -33,6 +33,8 @@ export const useFetchReadme = (pkg) => {
                 return;
             }
 
+            const defaultCode = `import mod from '${pkg}';\nconsole.log(mod);`;
+
             try {
                 const response = await fetch(`https://${npmRegistry}/${encodeURIComponent(pkg)}`);
                 const packageData = await response.json();
@@ -43,15 +45,11 @@ export const useFetchReadme = (pkg) => {
                 // --| Extract first ESM import code block
                 const jsBlocks = extractJsImportCode(readmeContent);
 
-                if (jsBlocks?.length > 0) {
-                    setInitialCode(jsBlocks?.[0]);
-                } else {
-                    setInitialCode(`import mod from '${pkg}';\nconsole.log(mod);`);
-                }
+                setInitialCode(jsBlocks?.[0] ?? defaultCode);
             // eslint-disable-next-line no-unused-vars
             } catch (_err) {
                 setReadme('Package not found!');
-                setInitialCode(`import mod from '${pkg}';\nconsole.log(mod);`);
+                setInitialCode(defaultCode);
             }
         };
 
@@ -90,7 +88,11 @@ export const useThemeEffect = (theme) => {
  *
  * @returns {'light' | 'dark'} The initial theme to use.
  */
-export const getInitialTheme = () => ['light', 'dark'].includes(localStorage?.getItem?.('theme') ?? '') ? localStorage.getItem('theme') : 'dark';
+export const getInitialTheme = () => {
+    const storedTheme = localStorage?.getItem?.('theme');
+
+    return ['light', 'dark'].includes(storedTheme) ? storedTheme : 'dark';
+};
 
 /**
  * Custom React hook that automatically hides a notification after a specified duration.

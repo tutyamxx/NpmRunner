@@ -28,7 +28,8 @@
     "skypack",
     "Skypack",
     "qrcode",
-    "consolelog"
+    "consolelog",
+    "unstub"
   ],
   "ignorePaths": [
     "node_modules/**",

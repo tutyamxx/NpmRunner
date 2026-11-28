@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { npmRegistry } from './useRunnerEffects';
+import { logDevError } from '../utils/logDevError';
 
 /**
  * Fetches the repository URL for a given npm package.
@@ -22,10 +23,7 @@ export const usePackageRepository = (currentPkg) => {
                 const response = await fetch(`https://${npmRegistry}/${encodeURIComponent(currentPkg)}`);
 
                 if (!response.ok) {
-                    if (import.meta.env.DEV) {
-                        // eslint-disable-next-line no-console
-                        console.error(`Failed to fetch package metadata for "${currentPkg}": ${response.status} ${response.statusText}`);
-                    }
+                    logDevError(`Failed to fetch package metadata for "${currentPkg}": ${response.status} ${response.statusText}`);
 
                     return;
                 }
@@ -37,10 +35,7 @@ export const usePackageRepository = (currentPkg) => {
                     setRepositoryUrl(repoUrl);
                 }
             } catch (error) {
-                if (import.meta.env.DEV) {
-                    // eslint-disable-next-line no-console
-                    console.error('Error fetching package repository:', error);
-                }
+                logDevError('Error fetching package repository:', error);
             }
         };
 

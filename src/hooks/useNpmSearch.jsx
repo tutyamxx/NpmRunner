@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { npmRegistry } from './useRunnerEffects';
+import { logDevError } from '../utils/logDevError';
 
 /**
  * Performs debounced search on the npm registry for a given query.
@@ -31,13 +32,10 @@ export const useNpmSearch = (query) => {
             setLoading(true);
 
             try {
-                const response = await fetch(`https://${npmRegistry}/-/v1/search?text=${encodeURIComponent(`${trimmedQuery}`)}&size=50`, { signal: controller.signal });
+                const response = await fetch(`https://${npmRegistry}/-/v1/search?text=${encodeURIComponent(trimmedQuery)}&size=50`, { signal: controller.signal });
 
                 if (!response.ok) {
-                    if (import.meta.env.DEV) {
-                        // eslint-disable-next-line no-console
-                        console.error(`Failed NPM search for "${trimmedQuery}": ${response.status} ${response.statusText}`);
-                    }
+                    logDevError(`Failed NPM search for "${trimmedQuery}": ${response.status} ${response.statusText}`);
 
                     return;
                 }
@@ -49,10 +47,7 @@ export const useNpmSearch = (query) => {
                 }
             } catch (error) {
                 if (error.name !== 'AbortError' && isCurrentQuery) {
-                    if (import.meta.env.DEV) {
-                        // eslint-disable-next-line no-console
-                        console.error(error);
-                    }
+                    logDevError(error);
                 }
             } finally {
                 if (isCurrentQuery) setLoading(false);

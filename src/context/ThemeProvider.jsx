@@ -23,7 +23,7 @@ const ThemeContext = createContext(null);
  * </ThemeProvider>
  */
 export const ThemeProvider = ({ children }) => {
-    const [theme, setTheme] = useState(getInitialTheme());
+    const [theme, setTheme] = useState(getInitialTheme);
     useThemeEffect(theme);
 
     const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));

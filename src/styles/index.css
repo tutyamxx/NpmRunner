@@ -76,6 +76,8 @@ pre {
     height: 100vh;
     gap: 4px;
     min-height: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .sandbox-readme {
@@ -543,5 +545,143 @@ body.light ::selection {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+/* Decorative backdrop: slowly drifting JS/TS code in parallax depth layers */
+.code-bg {
+    --code-bg-opacity: 0.16;
+
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+
+body.light .code-bg {
+    --code-bg-opacity: 0.2;
+}
+
+.code-bg-layer {
+    position: absolute;
+    inset: 0;
+    opacity: calc(var(--code-bg-opacity) * var(--layer-factor));
+    animation: code-bg-sway var(--layer-sway) ease-in-out infinite alternate;
+}
+
+.code-bg-layer-far {
+    --layer-factor: 0.5;
+    --layer-size: 11px;
+    --layer-speed: 170s;
+    --layer-sway: 45s;
+    --layer-shift: -2%;
+}
+
+.code-bg-layer-mid {
+    --layer-factor: 0.75;
+    --layer-size: 13px;
+    --layer-speed: 120s;
+    --layer-sway: 38s;
+    --layer-shift: 7%;
+}
+
+.code-bg-layer-near {
+    --layer-factor: 1;
+    --layer-size: 15px;
+    --layer-speed: 85s;
+    --layer-sway: 30s;
+    --layer-shift: 3%;
+}
+
+.code-bg-column {
+    position: absolute;
+    top: 0;
+    left: calc(var(--layer-shift) + 20% * var(--column-index));
+    width: 16%;
+    overflow: hidden;
+    color: var(--accent);
+    font-family: ui-monospace, monospace;
+    font-size: var(--layer-size);
+    line-height: 1.6;
+    white-space: pre;
+    will-change: transform;
+    animation: code-bg-drift calc(var(--layer-speed) * var(--column-speed)) linear calc(var(--layer-speed) * var(--column-phase) * -1) infinite;
+}
+
+.code-bg-column:nth-child(even) {
+    color: var(--button-bg);
+}
+
+.code-bg-column:nth-child(1) {
+    --column-index: 0;
+    --column-speed: 1;
+    --column-phase: 0;
+}
+
+.code-bg-column:nth-child(2) {
+    --column-index: 1;
+    --column-speed: 1.15;
+    --column-phase: 0.4;
+}
+
+.code-bg-column:nth-child(3) {
+    --column-index: 2;
+    --column-speed: 0.9;
+    --column-phase: 0.75;
+}
+
+.code-bg-column:nth-child(4) {
+    --column-index: 3;
+    --column-speed: 1.25;
+    --column-phase: 0.2;
+}
+
+.code-bg-column:nth-child(5) {
+    --column-index: 4;
+    --column-speed: 1.05;
+    --column-phase: 0.6;
+}
+
+@keyframes code-bg-drift {
+    from {
+        transform: translateY(-50%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes code-bg-sway {
+    from {
+        transform: translateX(-10px);
+    }
+
+    to {
+        transform: translateX(10px);
+    }
+}
+
+@media (width <= 768px) {
+    .code-bg-layer-mid {
+        display: none;
+    }
+
+    .code-bg-column {
+        width: 24%;
+    }
+
+    .code-bg-column:nth-child(even) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .code-bg-layer,
+    .code-bg-column {
+        animation: none;
     }
 }

@@ -23,4 +23,11 @@ describe('🏖️ CodeBackground', () => {
 
         expect(text.slice(0, half)).toBe(text.slice(half));
     });
+
+    it('Shuffles the snippet order between columns', () => {
+        const { container } = render(<CodeBackground />);
+        const columnTexts = [...container.querySelectorAll('.code-bg-column')].map((column) => column.textContent);
+
+        expect(new Set(columnTexts).size).toBeGreaterThan(1);
+    });
 });

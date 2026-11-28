@@ -144,16 +144,32 @@ const COLUMNS_PER_LAYER = 5;
 const MIN_LINES_PER_LOOP = 84;
 
 /**
+ * Returns a shuffled copy of a list (Fisher-Yates).
+ *
+ * @param   {Array} list - Items to shuffle
+ * @returns {Array}      A new, randomly ordered array
+ */
+const shuffle = (list) => {
+    const shuffled = [...list];
+
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+
+    return shuffled;
+};
+
+/**
  * Builds the text of one column.
- * Snippets are rotated by `seed` so columns differ, repeated to fill the loop,
+ * Snippets are shuffled so every column and page load differs, repeated to fill the loop,
  * then doubled so a -50% translate loops seamlessly.
  *
- * @param   {number} seed - Rotation offset into SNIPPETS
- * @returns {string}      The column text
+ * @returns {string} The column text
  */
-const buildColumnText = (seed) => {
-    const offset = seed % SNIPPETS.length;
-    const lines = [...SNIPPETS.slice(offset), ...SNIPPETS.slice(0, offset)].flat();
+const buildColumnText = () => {
+    const lines = shuffle(SNIPPETS).flat();
     const loop = [];
 
     while (loop.length < MIN_LINES_PER_LOOP) {
@@ -163,10 +179,10 @@ const buildColumnText = (seed) => {
     return `${loop.join('\n')}\n`.repeat(2);
 };
 
-// --| Built once at module load, the content never changes
-const LAYERS = LAYER_NAMES.map((layerName, layerIndex) => ({
+// --| Built once per page load, in a new random order each time
+const LAYERS = LAYER_NAMES.map((layerName) => ({
     layerName,
-    columns: Array.from({ length: COLUMNS_PER_LAYER }, (_, columnIndex) => buildColumnText((layerIndex * COLUMNS_PER_LAYER) + columnIndex))
+    columns: Array.from({ length: COLUMNS_PER_LAYER }, () => buildColumnText())
 }));
 
 /**

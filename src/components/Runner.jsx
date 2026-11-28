@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import CodeEditor from './CodeEditor';
+import AboutModal from './AboutModal';
 import { version } from '../../package.json';
 import {
     useAutoHideNotification,
@@ -192,6 +193,8 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                     </div>
 
                     <div className="runner-footer-github">
+                        <AboutModal />
+                        {' '}|{' '}
                         <a
                             href={REPO_URL}
                             target="_blank"

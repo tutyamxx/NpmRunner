@@ -54,7 +54,7 @@ const AboutModal = () => {
         }
 
         const onKeyDown = (keyEvent) => {
-            if (keyEvent.key === 'Escape') {
+            if (keyEvent?.key === 'Escape') {
                 setIsOpen(false);
             }
         };
@@ -86,7 +86,7 @@ const AboutModal = () => {
                 <div
                     className="about-overlay"
                     onMouseDown={(mouseEvent) => {
-                        if (mouseEvent.target === mouseEvent.currentTarget) {
+                        if (mouseEvent?.target === mouseEvent?.currentTarget) {
                             closeModal();
                         }
                     }}

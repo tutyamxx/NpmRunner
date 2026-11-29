@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+    <defs>
+        <linearGradient id="fade" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0.25" stop-color="#fff"/>
+            <stop offset="0.85" stop-color="#000"/>
+        </linearGradient>
+        <mask id="mask">
+            <rect width="200" height="200" fill="url(#fade)"/>
+        </mask>
+    </defs>
+    <text x="8" y="165" font-size="160" opacity="0.1" mask="url(#mask)">&#x1F3D6;&#xFE0F;</text>
+</svg>

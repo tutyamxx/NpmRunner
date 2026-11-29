@@ -226,13 +226,25 @@ pre {
 }
 
 @media (width <= 768px) {
+    .sandbox-container {
+        height: auto;
+        min-height: 100vh;
+    }
+
     .sandbox-grid {
         grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto auto;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .runner-container {
+        grid-template-rows: 45vh auto;
+        height: auto;
     }
 
     .sandbox-readme {
-        max-height: 40vh;
+        max-height: 35vh;
         border-right: none;
         border-bottom: 1px solid var(--border);
     }
@@ -259,8 +271,7 @@ pre {
     }
 
     .runner-console {
-        flex: 1 1 auto;
-        min-height: 0;
+        height: auto;
         overflow-y: auto;
         padding: 8px;
         font-size: 14px;
@@ -274,6 +285,8 @@ pre {
     }
 
     .runner-logs {
+        min-height: 3rem;
+        max-height: 50vh;
         overflow: auto;
     }
 }
@@ -296,6 +309,12 @@ pre {
     font-weight: bold;
     z-index: 9999;
     animation: fadeIn 0.25s ease-out;
+}
+
+@media (width <= 768px) {
+    .runner-notification {
+        position: fixed;
+    }
 }
 
 @keyframes fade-in {
@@ -548,7 +567,6 @@ body.light ::selection {
     }
 }
 
-/* Decorative backdrop: slowly drifting JS/TS code in parallax depth layers */
 .code-bg {
     --code-bg-opacity: 0.16;
 
@@ -684,14 +702,11 @@ body.light .code-bg {
 
 @media (prefers-reduced-motion: reduce) {
     .code-bg-layer,
-    .code-bg-column,
-    .about-overlay,
-    .about-modal {
+    .code-bg-column {
         animation: none;
     }
 }
 
-/* About modal, themed through the same variables as the rest of the app */
 .runner-footer-about {
     min-height: 0;
     padding: 0;
@@ -700,6 +715,11 @@ body.light .code-bg {
     font: inherit;
     font-weight: 700;
     opacity: 1;
+    animation: about-bounce 5s ease-in-out infinite;
+}
+
+.runner-footer-about:hover {
+    animation-play-state: paused;
 }
 
 .about-overlay {
@@ -883,5 +903,36 @@ body.light .code-bg {
     to {
         opacity: 1;
         transform: none;
+    }
+}
+
+@keyframes about-bounce {
+    0% {
+        transform: translateY(0);
+    }
+
+    6% {
+        transform: translateY(-4px);
+    }
+
+    12% {
+        transform: translateY(0);
+    }
+
+    18% {
+        transform: translateY(-2px);
+    }
+
+    24%,
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .runner-footer-about,
+    .about-overlay,
+    .about-modal {
+        animation: none;
     }
 }

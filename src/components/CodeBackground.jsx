@@ -134,6 +134,115 @@ const SNIPPETS = [
         '  window.addEventListener(name, run);',
         '};',
         ''
+    ],
+    [
+        'export function debounce(callback, delayMs) {',
+        '  let timerId;',
+        '  return (...args) => {',
+        '    clearTimeout(timerId);',
+        '    timerId = setTimeout(() => callback(...args), delayMs);',
+        '  };',
+        '}',
+        ''
+    ],
+    [
+        'const groupBy = (records, key) => {',
+        '  const groups = {};',
+        '  for (const record of records) {',
+        '    (groups[record[key]] ??= []).push(record);',
+        '  }',
+        '  return groups;',
+        '};',
+        ''
+    ],
+    [
+        'async function fetchUsers(page = 1) {',
+        '  const response = await fetch("/api/users?page=" + page);',
+        '  const { data, total } = await response.json();',
+        '  return { users: data, total };',
+        '}',
+        ''
+    ],
+    [
+        'const formatPrice = (amount, currency = "EUR") =>',
+        '  new Intl.NumberFormat("en-US", {',
+        '    style: "currency",',
+        '    currency',
+        '  }).format(amount);',
+        ''
+    ],
+    [
+        'class EventBus {',
+        '  #listeners = new Map();',
+        '  on(eventName, handler) {',
+        '    const handlers = this.#listeners.get(eventName) ?? [];',
+        '    this.#listeners.set(eventName, [...handlers, handler]);',
+        '  }',
+        '}',
+        ''
+    ],
+    [
+        'export const useFetch = (url) => {',
+        '  const [state, setState] = useState({ loading: true });',
+        '  useEffect(() => {',
+        '    fetchJson(url).then((data) => setState({ data }));',
+        '  }, [url]);',
+        '  return state;',
+        '};',
+        ''
+    ],
+    [
+        'const retry = async (task, attempts = 3) => {',
+        '  for (let attempt = 1; attempt <= attempts; attempt += 1) {',
+        '    try {',
+        '      return await task();',
+        '    } catch (error) {',
+        '      if (attempt === attempts) throw error;',
+        '    }',
+        '  }',
+        '};',
+        ''
+    ],
+    [
+        'const activeUsers = users',
+        '  .filter((user) => user.isActive)',
+        '  .map(({ id, email }) => ({ id, email }))',
+        '  .sort((left, right) => left.id - right.id);',
+        ''
+    ],
+    [
+        'function clamp(value, min, max) {',
+        '  return Math.min(Math.max(value, min), max);',
+        '}',
+        'const progress = clamp(loaded / total, 0, 1);',
+        ''
+    ],
+    [
+        'const settings = JSON.parse(',
+        '  localStorage.getItem("settings") ?? "{}"',
+        ');',
+        'settings.theme ??= "dark";',
+        'localStorage.setItem("settings", JSON.stringify(settings));',
+        ''
+    ],
+    [
+        'switch (action.type) {',
+        '  case "add":',
+        '    return [...state, action.item];',
+        '  case "remove":',
+        '    return state.filter((item) => item.id !== action.id);',
+        '  default:',
+        '    return state;',
+        '}',
+        ''
+    ],
+    [
+        'const results = await Promise.allSettled(requests);',
+        'const failed = results.filter(',
+        '  (result) => result.status === "rejected"',
+        ');',
+        'console.warn("Failed requests:", failed.length);',
+        ''
     ]
 ];
 

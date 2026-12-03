@@ -31,7 +31,7 @@
   <img src="banner.png" alt="NpmRunner Banner" width="600" style="max-width: 100%; height: auto;" />
 </div>
 
-- **NpmRunner** is a `browser-based` JavaScript 🏖️ `sandbox` that lets you **explore and run npm packages directly in the browser**.
+- **NpmRunner** is a `browser-based` JavaScript/TypeScript 🏖️ `sandbox` that lets you **explore and run npm packages directly in the browser**.
 - **NOT** affiliated with `npm, Inc`.
 - **NOT** a `RunKit` replacement but you can run stuff here exactly like on there
 
@@ -42,7 +42,7 @@
 - 🏖️ Automatically fetch and render its `README` with `HTML`, `Math Formulas` and `Emoji` support
 - 🏖️ Auto-import sample code from `README` into the `IDE`, if present
 - 🏖️ Dynamic `ESM` loading, with `CommonJS (require)` support
-- 🏖️ Run `JavaScript` safely inside a `sandboxed` iframe
+- 🏖️ Run `JavaScript` or `TypeScript` safely inside a `sandboxed` iframe
 - 🏖️ Monaco Editor (`VS Code–like experience`) in browser
 - 🏖️ See console output and errors in real time
 - 🏖️ Clear editor & clear console buttons
@@ -57,12 +57,6 @@
 - Native Node APIs (`fs`, `path`, `process`) are unavailable
 - Some packages expect a Node runtime
 - Not all `README` include runnable browser examples
-
-## 🪁 TODO
-
-- TypeScript support (I might or might not, WIP)
-- Add more stuff.
-- Need to implement more code coverage tests
 
 ## 🚀 Live Usage
 
@@ -83,39 +77,3 @@ Type the package name in the search box or replace the `package name` in the URL
 ```bash
 https://npmrunner.com/sandbox/<package name>
 ```
-
-## 🧑‍💻 Run Locally
-
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/tutyamxx/NpmRunner.git
-cd NpmRunner/
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Start the dev server
-
-```bash
-npm run dev
-```
-
-Then open:
-
-http://localhost:5173/
-
-## 💡 Disclaimer
-
-This project is for educational and experimental purposes only.
-It is **not affiliated with npm, Inc.**
-
-<p align="center">
-  <a href="https://github.com/tuty4amxx/npmrunner">
-    <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License">
-  </a>
-</p>

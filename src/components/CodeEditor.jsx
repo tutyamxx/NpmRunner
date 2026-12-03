@@ -23,6 +23,30 @@ const EDITOR_OPTIONS = {
     snippetSuggestions: 'inline'
 };
 
+// --| Monaco language ids for the runner's language switch
+const MONACO_LANGUAGES = { js: 'javascript', ts: 'typescript' };
+
+/**
+ * Configures the TS checker before the editor mounts: modern targets so top-level await is allowed,
+ * and npm imports are not flagged as missing modules (their types are never loaded).
+ *
+ * @param {Object} monaco - The Monaco namespace
+ */
+const configureTypeScript = (monaco) => {
+    const typescript = monaco?.typescript ?? monaco?.languages?.typescript;
+
+    typescript?.typescriptDefaults?.setCompilerOptions({
+        target: typescript?.ScriptTarget?.ESNext,
+        module: typescript?.ModuleKind?.ESNext,
+        moduleResolution: typescript?.ModuleResolutionKind?.NodeJs,
+        allowNonTsExtensions: true,
+        esModuleInterop: true
+    });
+
+    // --| 2307/2792: Cannot find module
+    typescript?.typescriptDefaults?.setDiagnosticsOptions({ diagnosticCodesToIgnore: [2307, 2792] });
+};
+
 // --| Wrapper props for the Monaco Editor component
 const WRAPPER_PROPS = { 'data-testid': 'monaco-editor' };
 
@@ -33,18 +57,20 @@ const WRAPPER_PROPS = { 'data-testid': 'monaco-editor' };
  * - code: string (controlled value)
  * - setCode: function (updates code)
  * - theme: 'light' | 'dark'
+ * - language: 'js' | 'ts'
  * - onEditorMount: optional callback to get editor instance
  */
-const CodeEditor = ({ code, setCode, theme = 'dark', onEditorMount }) => (
+const CodeEditor = ({ code, setCode, theme = 'dark', language = 'js', onEditorMount }) => (
     <Editor
         wrapperProps={WRAPPER_PROPS}
         height="100%"
-        language="javascript"
+        language={MONACO_LANGUAGES[language] ?? MONACO_LANGUAGES.js}
         theme={theme === 'dark' ? 'vs-dark' : 'vs'}
         value={code ?? ''}
         loading={null}
         options={EDITOR_OPTIONS}
         onChange={(value) => setCode(value ?? '')}
+        beforeMount={configureTypeScript}
         onMount={onEditorMount}
     />
 );
@@ -53,6 +79,7 @@ CodeEditor.propTypes = {
     code: PropTypes.string.isRequired,
     setCode: PropTypes.func.isRequired,
     theme: PropTypes.oneOf(['light', 'dark']),
+    language: PropTypes.oneOf(['js', 'ts']),
     onEditorMount: PropTypes.func
 };
 

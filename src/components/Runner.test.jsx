@@ -3,6 +3,10 @@ import { vi } from 'vitest';
 import Runner from './Runner';
 import { ThemeProvider } from '../context/ThemeProvider';
 
+const { transpileTsMock } = vi.hoisted(() => ({ transpileTsMock: vi.fn() }));
+
+vi.mock('../utils/transpileTs', () => ({ transpileTs: transpileTsMock }));
+
 vi.mock('@monaco-editor/react', () => ({
     default: ({ value, onChange }) => (
         <textarea
@@ -17,7 +21,10 @@ vi.mock('@monaco-editor/react', () => ({
 const renderWithTheme = (ui) => render(<ThemeProvider>{ui}</ThemeProvider>);
 
 describe('🏖️ Runner Component', () => {
-    beforeEach(() => vi.restoreAllMocks());
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        transpileTsMock.mockReset();
+    });
 
     it('Renders editor with initial code', () => {
         renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
@@ -146,5 +153,66 @@ describe('🏖️ Runner Component', () => {
         const fancyMessage = document.querySelector('.runner-loading-fancy-container');
         expect(fancyMessage).toBeInTheDocument();
         expect(fancyMessage).toHaveTextContent(/building bundle/i);
+    });
+
+    it('Defaults the language switch to JS', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+
+        expect(rtlScreen.getByRole('button', { name: 'JS' })).toHaveAttribute('aria-pressed', 'true');
+        expect(rtlScreen.getByRole('button', { name: 'TS' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('Switches the language when TS is clicked', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: 'TS' }));
+
+        expect(rtlScreen.getByRole('button', { name: 'TS' })).toHaveAttribute('aria-pressed', 'true');
+        expect(rtlScreen.getByRole('button', { name: 'JS' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('Disables the language switch while code is running', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        expect(rtlScreen.getByRole('button', { name: 'JS' })).toBeDisabled();
+        expect(rtlScreen.getByRole('button', { name: 'TS' })).toBeDisabled();
+    });
+
+    it('Does not transpile code in JS mode', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        expect(transpileTsMock).not.toHaveBeenCalled();
+    });
+
+    it('Transpiles TS code before running it in the iframe', async () => {
+        const tsCode = 'const total: number = 1;\nconsole.log(total);';
+        transpileTsMock.mockResolvedValue('const total = 1;\nconsole.log(total);\n');
+        renderWithTheme(<Runner pkg="test-package" initialCode={tsCode} />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: 'TS' }));
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        expect(transpileTsMock).toHaveBeenCalledWith(tsCode);
+        await waitFor(() => expect(document.getElementById('runner-iframe').srcdoc).toContain('const total = 1;'));
+    });
+
+    it.each([
+        ['an esbuild error', { errors: [{ text: 'Expected ";"' }] }, /TypeScript Error: Expected ";"/],
+        ['a generic error', new Error('wasm failed'), /TypeScript Error: wasm failed/]
+    ])('Shows a notification and stops loading if transpiling fails with %s', async (_, error, message) => {
+        transpileTsMock.mockRejectedValue(error);
+        renderWithTheme(<Runner pkg="test-package" initialCode="let broken value" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: 'TS' }));
+
+        const runButton = rtlScreen.getByRole('button', { name: /run/i });
+        fireEvent.click(runButton);
+
+        expect(await rtlScreen.findByText(message)).toBeInTheDocument();
+        expect(runButton).not.toBeDisabled();
     });
 });

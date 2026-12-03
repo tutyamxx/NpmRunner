@@ -152,6 +152,42 @@ pre {
     min-width: 120px;
 }
 
+/* --| Outer shadow instead of a border, so the switch is exactly as tall as the other buttons */
+.runner-language-switch {
+    display: inline-flex;
+    min-width: 120px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--border);
+}
+
+.runner-buttons .runner-language-switch button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.runner-buttons .runner-language-switch button[data-language="js"][aria-pressed="true"] {
+    background: #f7df1e;
+    color: #000;
+}
+
+.runner-buttons .runner-language-switch button[data-language="ts"][aria-pressed="true"] {
+    background: #3178c6;
+    color: #fff;
+}
+
+.runner-buttons .runner-language-switch button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .runner-warnings {
     background-color: var(--warning-bg);
     color: var(--warning-text);
@@ -249,9 +285,13 @@ pre {
         border-bottom: 1px solid var(--border);
     }
 
-    .runner-buttons button {
+    .runner-buttons button,
+    .runner-language-switch {
         width: 90%;
         max-width: 220px;
+    }
+
+    .runner-buttons button {
         min-height: 36px;
         font-size: 14px;
     }

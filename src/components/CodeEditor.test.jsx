@@ -2,13 +2,28 @@ import { render, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
 import CodeEditor from './CodeEditor';
 
+const { typescriptDefaults } = vi.hoisted(() => ({
+    typescriptDefaults: { setCompilerOptions: vi.fn(), setDiagnosticsOptions: vi.fn() }
+}));
+
 // --| Mock monaco-editor-react to avoid loading real editor
 vi.mock('@monaco-editor/react', () => ({
     __esModule: true,
-    default: ({ onMount, value, onChange, theme, options }) => {
+    default: ({ beforeMount, onMount, value, onChange, theme, language, options }) => {
         const fakeEditor = { layout: vi.fn(), focus: vi.fn(), updateOptions: vi.fn() };
-        const fakeMonaco = { editor: { setTheme: vi.fn() } };
+        const fakeMonaco = {
+            editor: { setTheme: vi.fn() },
+            languages: {
+                typescript: {
+                    typescriptDefaults,
+                    ScriptTarget: { ESNext: 99 },
+                    ModuleKind: { ESNext: 99 },
+                    ModuleResolutionKind: { NodeJs: 2 }
+                }
+            }
+        };
 
+        if (beforeMount) beforeMount(fakeMonaco);
         if (onMount) onMount(fakeEditor, fakeMonaco);
 
         return (
@@ -17,6 +32,7 @@ vi.mock('@monaco-editor/react', () => ({
                 readOnly
                 data-testid="monaco-editor-mock"
                 data-theme={theme}
+                data-language={language}
                 data-options={JSON.stringify(options)}
                 onChange={(e) => onChange?.(e.target.value)}
             />
@@ -97,5 +113,32 @@ describe('🏖️ Code Editor', () => {
 
         fireEvent.change(textarea, { target: { value: null } });
         expect(setCode).toHaveBeenCalledWith('');
+    });
+
+    it.each([
+        ['js', 'javascript'],
+        ['ts', 'typescript']
+    ])('Resolves correct Monaco language for %s', (language, monacoLanguage) => {
+        const { textarea } = setup({ language });
+
+        expect(textarea.dataset.language).toBe(monacoLanguage);
+    });
+
+    it('Defaults to javascript if no language provided', () => {
+        const { textarea } = setup();
+
+        expect(textarea.dataset.language).toBe('javascript');
+    });
+
+    it('Configures TypeScript for modern syntax and ignores missing npm module errors', () => {
+        setup({ language: 'ts' });
+
+        expect(typescriptDefaults.setCompilerOptions).toHaveBeenCalledWith(expect.objectContaining({
+            target: 99,
+            module: 99,
+            moduleResolution: 2,
+            allowNonTsExtensions: true
+        }));
+        expect(typescriptDefaults.setDiagnosticsOptions).toHaveBeenCalledWith({ diagnosticCodesToIgnore: [2307, 2792] });
     });
 });

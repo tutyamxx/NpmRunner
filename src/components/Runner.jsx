@@ -12,9 +12,16 @@ import {
 import { useTheme } from '../context/ThemeProvider';
 import { buildImports } from '../utils/buildImports';
 import { buildIframeSrcdoc } from '../utils/buildIframeSrcdoc';
+import { transpileTs } from '../utils/transpileTs';
 import { parse } from 'acorn';
 
 const REPO_URL = 'https://github.com/tutyamxx/NpmRunner';
+
+// --| Options for the editor language switch
+const LANGUAGES = [
+    { id: 'js', label: 'JS', title: 'JavaScript' },
+    { id: 'ts', label: 'TS', title: 'TypeScript' }
+];
 
 // --| Get Vercel deployment commit (constant for the whole build)
 const commitHash = import.meta.env.VITE_COMMIT_SHA;
@@ -68,7 +75,7 @@ const GitHubIcon = () => (
 );
 
 /**
- * Runner component: executes JS code in an iframe,
+ * Runner component: executes JS or TS code in an iframe,
  * dynamically loads imports via ESM, and displays logs.
  *
  * @param {Object} props
@@ -84,6 +91,8 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const [notification, setNotification] = useState('');
     const [code, setCode] = useState(() => initialCode ?? `import mod from '${pkg}';\nconsole.log(mod);`);
     const [loading, setLoading] = useState(false);
+    const [language, setLanguage] = useState('js');
+    const isTs = language === 'ts';
 
     // --| Theme related (global via ThemeProvider)
     const { theme, toggleTheme } = useTheme();
@@ -98,7 +107,29 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
         setLoading(false);
     };
 
-    // --| Run the code in iframe, dynamically resolving ESM imports
+    // --| Validate plain JS and run it in the iframe, dynamically resolving ESM imports
+    const execute = (jsCode) => {
+        try {
+            parse(jsCode, { ecmaVersion: 'latest', sourceType: 'module' });
+        } catch (err) {
+            fail(`Syntax Error: ${err?.message}`);
+
+            return;
+        }
+
+        const { importLines, transformedCode } = buildImports(jsCode);
+        iframeRef.current.srcdoc = buildIframeSrcdoc(importLines, transformedCode);
+    };
+
+    // --| Strip TS types first, then run the resulting JS
+    const runTypeScript = async () => {
+        try {
+            execute(await transpileTs(code));
+        } catch (err) {
+            fail(`TypeScript Error: ${err?.errors?.[0]?.text ?? err?.message}`);
+        }
+    };
+
     const run = () => {
         setLogs([]);
         setNotification('');
@@ -110,16 +141,13 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
             return;
         }
 
-        try {
-            parse(code, { ecmaVersion: 'latest', sourceType: 'module' });
-        } catch (err) {
-            fail(`Syntax Error: ${err?.message}`);
+        if (isTs) {
+            runTypeScript();
 
             return;
         }
 
-        const { importLines, transformedCode } = buildImports(code);
-        iframeRef.current.srcdoc = buildIframeSrcdoc(importLines, transformedCode);
+        execute(code);
     };
 
     return (
@@ -130,6 +158,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                     code={code}
                     setCode={setCode}
                     theme={theme}
+                    language={language}
                     // eslint-disable-next-line no-console
                     onEditorMount={() => console.log('🏖️ ✅ Editor mounted!')}
                 />
@@ -144,6 +173,21 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                     <button onClick={run} disabled={loading} className="runner-button-run">
                         {loading ? <Spinner /> : '▶ Run'}
                     </button>
+
+                    <div className="runner-language-switch" role="group" aria-label="Language">
+                        {LANGUAGES.map(({ id, label, title }) => (
+                            <button
+                                key={id}
+                                data-language={id}
+                                onClick={() => setLanguage(id)}
+                                aria-pressed={language === id}
+                                disabled={loading}
+                                title={title}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
 
                     <button onClick={() => setCode('')}>📝 Clear Editor</button>
                     <button onClick={() => setLogs([])}>🧹 Clear Console</button>

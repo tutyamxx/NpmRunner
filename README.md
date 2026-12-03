@@ -31,7 +31,7 @@
   <img src="banner.png" alt="NpmRunner Banner" width="600" style="max-width: 100%; height: auto;" />
 </div>
 
-- **NpmRunner** is a `browser-based` JavaScript/TypeScript 🏖️ `sandbox` that lets you **explore and run npm packages directly in the browser**.
+- **NpmRunner** is a **browser-based** `JavaScript`/`TypeScript` 🏖️ `sandbox` that lets you **explore and run npm packages directly in the browser**.
 - **NOT** affiliated with `npm, Inc`.
 - **NOT** a `RunKit` replacement but you can run stuff here exactly like on there
 
@@ -43,6 +43,7 @@
 - 🏖️ Auto-import sample code from `README` into the `IDE`, if present
 - 🏖️ Dynamic `ESM` loading, with `CommonJS (require)` support
 - 🏖️ Run `JavaScript` or `TypeScript` safely inside a `sandboxed` iframe
+- 🏖️ Smart language detection: the `IDE` switches to `JavaScript` or `TypeScript` automatically based on the `README` sample code
 - 🏖️ Monaco Editor (`VS Code–like experience`) in browser
 - 🏖️ See console output and errors in real time
 - 🏖️ Clear editor & clear console buttons
@@ -71,6 +72,7 @@ Example usage:
 - [https://npmrunner.com/sandbox/mathml-tag-names](https://npmrunner.com/sandbox/mathml-tag-names)
 - [https://npmrunner.com/sandbox/data-with-position](https://npmrunner.com/sandbox/data-with-position)
 - [https://npmrunner.com/sandbox/skin-tone](https://npmrunner.com/sandbox/skin-tone)
+- [https://npmrunner.com/sandbox/valibot](https://npmrunner.com/sandbox/valibot)
 
 Type the package name in the search box or replace the `package name` in the URL as below.
 

@@ -162,6 +162,17 @@ describe('🏖️ Runner Component', () => {
         expect(rtlScreen.getByRole('button', { name: 'TS' })).toHaveAttribute('aria-pressed', 'false');
     });
 
+    it.each([
+        ['TS', 'const total: number = 1;\nconsole.log(total);'],
+        ['TS', 'interface User {\n  id: number;\n}'],
+        ['JS', 'const total = 1;\nconsole.log(total);'],
+        ['JS', '!!invalid code!!']
+    ])('Selects %s on load for %j', (expectedLanguage, initialCode) => {
+        renderWithTheme(<Runner pkg="test-package" initialCode={initialCode} />);
+
+        expect(rtlScreen.getByRole('button', { name: expectedLanguage })).toHaveAttribute('aria-pressed', 'true');
+    });
+
     it('Switches the language when TS is clicked', () => {
         renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
 

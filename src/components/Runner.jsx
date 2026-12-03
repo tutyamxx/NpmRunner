@@ -23,6 +23,25 @@ const LANGUAGES = [
     { id: 'ts', label: 'TS', title: 'TypeScript' }
 ];
 
+// --| TS-only syntax: type aliases/interfaces, primitive annotations, `as` casts, `import type`
+const TS_SYNTAX_REGEX = /\b(?:interface|type)\s+[A-Za-z_$][\w$]*\s*[<={]|:\s*(?:string|number|boolean|any|unknown|void|never)\b|\bas\s+(?:const|[A-Z][\w$]*)\b|\bimport\s+type\b/;
+
+/**
+ * Picks the starting language for the editor: TS only when the code is not valid JS and has TS-only syntax.
+ *
+ * @param   {string}      code - Initial editor code
+ * @returns {'js' | 'ts'}      The detected language
+ */
+const detectLanguage = (code = '') => {
+    try {
+        parse(code, { ecmaVersion: 'latest', sourceType: 'module' });
+
+        return 'js';
+    } catch {
+        return TS_SYNTAX_REGEX.test(code) ? 'ts' : 'js';
+    }
+};
+
 // --| Get Vercel deployment commit (constant for the whole build)
 const commitHash = import.meta.env.VITE_COMMIT_SHA;
 
@@ -91,7 +110,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const [notification, setNotification] = useState('');
     const [code, setCode] = useState(() => initialCode ?? `import mod from '${pkg}';\nconsole.log(mod);`);
     const [loading, setLoading] = useState(false);
-    const [language, setLanguage] = useState('js');
+    const [language, setLanguage] = useState(() => detectLanguage(initialCode ?? ''));
     const isTs = language === 'ts';
 
     // --| Theme related (global via ThemeProvider)

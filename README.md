@@ -79,3 +79,7 @@ Type the package name in the search box or replace the `package name` in the URL
 ```bash
 https://npmrunner.com/sandbox/<package name>
 ```
+
+## 📄 License
+
+[PolyForm Noncommercial 1.0.0](LICENSE). Free for personal, hobby, research and educational use. Commercial use is not permitted without a separate license from the author.

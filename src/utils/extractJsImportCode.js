@@ -39,9 +39,7 @@ const extractFencedBlocks = (markdown) => {
  * @param   {string}   markdown - Normalized README markdown without fenced blocks
  * @returns {string[]}          Trimmed code of each indented block, indent removed
  */
-const extractIndentedBlocks = (markdown) => [...(markdown ?? '').matchAll(INDENTED_BLOCK_REGEX)]
-    .map(([, block]) => block?.replace(INDENT_REGEX, '')?.trim() ?? '')
-    .filter(Boolean);
+const extractIndentedBlocks = (markdown) => [...(markdown ?? '').matchAll(INDENTED_BLOCK_REGEX)].map(([, block]) => block?.replace(INDENT_REGEX, '')?.trim() ?? '').filter(Boolean);
 
 /**
  * Checks if a block only loads modules (e.g. `var bigInt = require("big-integer");`) without using them.

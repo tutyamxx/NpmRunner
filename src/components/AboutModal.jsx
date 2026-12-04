@@ -29,7 +29,7 @@ const STEPS = [
 /**
  * Footer "About" button that opens a modal explaining what NpmRunner is useful for.
  * Rendered in a portal and styled with the theme variables, so it follows dark and light mode.
- * Closes with Escape, a backdrop click or the close buttons, and returns focus to the trigger.
+ * Closes only with the ✕ or Got it buttons (not Escape or a backdrop click), and returns focus to the trigger.
  *
  * @component
  * @returns {JSX.Element} The trigger button and, when open, the modal
@@ -47,21 +47,11 @@ const AboutModal = () => {
             return;
         }
 
-        const onKeyDown = (keyEvent) => {
-            if (keyEvent?.key === 'Escape') {
-                setIsOpen(false);
-            }
-        };
-
         const trigger = triggerRef.current;
 
-        document.addEventListener('keydown', onKeyDown);
         closeButtonRef.current?.focus();
 
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            trigger?.focus();
-        };
+        return () => trigger?.focus();
     }, [isOpen]);
 
     return (
@@ -77,14 +67,7 @@ const AboutModal = () => {
             </button>
 
             {isOpen && createPortal(
-                <div
-                    className="about-overlay"
-                    onMouseDown={(mouseEvent) => {
-                        if (mouseEvent?.target === mouseEvent?.currentTarget) {
-                            closeModal();
-                        }
-                    }}
-                >
+                <div className="about-overlay">
                     <div className="about-modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
                         <button ref={closeButtonRef} type="button" className="about-close" aria-label="Close" onClick={closeModal}>
                             ✕

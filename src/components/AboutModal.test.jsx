@@ -1,4 +1,4 @@
-import { render, screen as rtlScreen, fireEvent } from '@testing-library/react';
+import { render, screen as rtlScreen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AboutModal from './AboutModal';
 
@@ -41,22 +41,21 @@ describe('🏖️ AboutModal', () => {
         expect(rtlScreen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('Closes with Escape', async () => {
+    it('Stays open when Escape is pressed', async () => {
         const user = await openModal();
 
         await user.keyboard('{Escape}');
-
-        expect(rtlScreen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(rtlScreen.getByRole('dialog')).toBeInTheDocument();
     });
 
-    it('Closes on a backdrop click but not on a click inside the modal', async () => {
-        await openModal();
+    it('Stays open on a backdrop click or a click inside the modal', async () => {
+        const user = await openModal();
         const dialog = rtlScreen.getByRole('dialog');
 
-        fireEvent.mouseDown(dialog);
+        await user.click(dialog);
         expect(rtlScreen.getByRole('dialog')).toBeInTheDocument();
 
-        fireEvent.mouseDown(dialog.parentElement);
-        expect(rtlScreen.queryByRole('dialog')).not.toBeInTheDocument();
+        await user.click(dialog.parentElement);
+        expect(rtlScreen.getByRole('dialog')).toBeInTheDocument();
     });
 });

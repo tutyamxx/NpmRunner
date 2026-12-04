@@ -92,11 +92,10 @@ const AboutModal = () => {
 
                         <h2 id={titleId} className="about-title">📦 What is NpmRunner?</h2>
                         <p className="about-lead">
-                            A browser 🏖️ sandbox playground for{' '}
+                            A browser 🏖️ sandbox for{' '}
                             <a href="https://www.npmjs.com" target="_blank" rel="noreferrer" className="about-link">npm</a>{' '}
-                            packages. Search one, read its docs and run code with it instantly, no project and no{' '}
+                            packages. Search one, read its docs and run <strong>JavaScript</strong> or <strong>TypeScript</strong> with it instantly, no{' '}
                             <code className="about-code">npm install</code> needed.
-                            Write your code in <strong>JavaScript</strong> or <strong>TypeScript</strong>, both are supported.
                         </p>
 
                         <div className="about-grid">

@@ -47,6 +47,39 @@ const configureTypeScript = (monaco) => {
     typescript?.typescriptDefaults?.setDiagnosticsOptions({ diagnosticCodesToIgnore: [2307, 2792] });
 };
 
+// --| Dimmed light theme matching the app's light palette, instead of Monaco's pure white 'vs'
+const LIGHT_THEME_NAME = 'npmrunner-light';
+
+/**
+ * Registers the dimmed light editor theme.
+ *
+ * @param {Object} monaco - The Monaco namespace
+ */
+const defineLightTheme = (monaco) => {
+    monaco?.editor?.defineTheme?.(LIGHT_THEME_NAME, {
+        base: 'vs',
+        inherit: true,
+        rules: [],
+        colors: {
+            'editor.background': '#d1cabb',
+            'editor.lineHighlightBackground': '#c8c0ae',
+            'editor.selectionBackground': '#b8ad8f',
+            'editorLineNumber.foreground': '#7d7565',
+            'editorGutter.background': '#d1cabb'
+        }
+    });
+};
+
+/**
+ * Prepares Monaco before the editor mounts: registers the light theme and configures TypeScript.
+ *
+ * @param {Object} monaco - The Monaco namespace
+ */
+const handleBeforeMount = (monaco) => {
+    defineLightTheme(monaco);
+    configureTypeScript(monaco);
+};
+
 // --| Wrapper props for the Monaco Editor component
 const WRAPPER_PROPS = { 'data-testid': 'monaco-editor' };
 
@@ -65,12 +98,12 @@ const CodeEditor = ({ code, setCode, theme = 'dark', language = 'js', onEditorMo
         wrapperProps={WRAPPER_PROPS}
         height="100%"
         language={MONACO_LANGUAGES[language] ?? MONACO_LANGUAGES.js}
-        theme={theme === 'dark' ? 'vs-dark' : 'vs'}
+        theme={theme === 'dark' ? 'vs-dark' : LIGHT_THEME_NAME}
         value={code ?? ''}
         loading={null}
         options={EDITOR_OPTIONS}
         onChange={(value) => setCode(value ?? '')}
-        beforeMount={configureTypeScript}
+        beforeMount={handleBeforeMount}
         onMount={onEditorMount}
     />
 );

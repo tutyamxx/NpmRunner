@@ -30,7 +30,8 @@
     "qrcode",
     "consolelog",
     "unstub",
-    "Noncommercial"
+    "Noncommercial",
+    "npmrunner"
   ],
   "ignorePaths": [
     "node_modules/**",

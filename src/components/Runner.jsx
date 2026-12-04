@@ -171,7 +171,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
             {/* Console */}
             <div className="runner-console">
                 <div className="runner-buttons">
-                    <button onClick={run} disabled={loading} className="runner-button-run">
+                    <button onClick={run} disabled={loading} className="runner-action runner-button-run">
                         {loading ? <Spinner /> : '▶ Run'}
                     </button>
 
@@ -190,9 +190,9 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                         ))}
                     </div>
 
-                    <button onClick={() => setCode('')}>📝 Clear Editor</button>
-                    <button onClick={() => setLogs([])}>🧹 Clear Console</button>
-                    <button onClick={toggleTheme}>
+                    <button onClick={() => setCode('')} className="runner-action">📝 Clear Editor</button>
+                    <button onClick={() => setLogs([])} className="runner-action">🧹 Clear Console</button>
+                    <button onClick={toggleTheme} className="runner-action">
                         {isDark ? '🌖 Light' : '🌘 Dark'} Theme
                     </button>
 

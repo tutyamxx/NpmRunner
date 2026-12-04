@@ -98,7 +98,7 @@ const AboutModal = () => {
                             {STEPS.map((step) => <li key={step}>{step}</li>)}
                         </ol>
 
-                        <button type="button" className="about-confirm" onClick={closeModal}>Got it</button>
+                        <button type="button" className="runner-action about-confirm" onClick={closeModal}>Got it</button>
                         <p className="about-note">Not affiliated with npm, Inc.</p>
                     </div>
                 </div>,

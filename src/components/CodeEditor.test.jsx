@@ -2,8 +2,9 @@ import { render, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
 import CodeEditor from './CodeEditor';
 
-const { typescriptDefaults } = vi.hoisted(() => ({
-    typescriptDefaults: { setCompilerOptions: vi.fn(), setDiagnosticsOptions: vi.fn() }
+const { typescriptDefaults, defineTheme } = vi.hoisted(() => ({
+    typescriptDefaults: { setCompilerOptions: vi.fn(), setDiagnosticsOptions: vi.fn() },
+    defineTheme: vi.fn()
 }));
 
 // --| Mock monaco-editor-react to avoid loading real editor
@@ -12,7 +13,7 @@ vi.mock('@monaco-editor/react', () => ({
     default: ({ beforeMount, onMount, value, onChange, theme, language, options }) => {
         const fakeEditor = { layout: vi.fn(), focus: vi.fn(), updateOptions: vi.fn() };
         const fakeMonaco = {
-            editor: { setTheme: vi.fn() },
+            editor: { setTheme: vi.fn(), defineTheme },
             languages: {
                 typescript: {
                     typescriptDefaults,
@@ -65,7 +66,7 @@ describe('🏖️ Code Editor', () => {
     });
 
     it.each([
-        ['light', 'vs'],
+        ['light', 'npmrunner-light'],
         ['dark', 'vs-dark']
     ])('Resolves correct Monaco theme for %s', (theme, monacoTheme) => {
         const { textarea } = setup({ theme });
@@ -99,7 +100,7 @@ describe('🏖️ Code Editor', () => {
 
     it('Updates Monaco theme when theme prop changes', () => {
         const { rerender, getByTestId, setCode } = setup({ theme: 'light' });
-        expect(getByTestId('monaco-editor-mock').dataset.theme).toBe('vs');
+        expect(getByTestId('monaco-editor-mock').dataset.theme).toBe('npmrunner-light');
 
         rerender(<CodeEditor code="" setCode={setCode} theme="dark" />);
         expect(getByTestId('monaco-editor-mock').dataset.theme).toBe('vs-dark');
@@ -140,5 +141,15 @@ describe('🏖️ Code Editor', () => {
             allowNonTsExtensions: true
         }));
         expect(typescriptDefaults.setDiagnosticsOptions).toHaveBeenCalledWith({ diagnosticCodesToIgnore: [2307, 2792] });
+    });
+
+    it('Registers a dimmed light theme based on vs', () => {
+        setup({ theme: 'light' });
+
+        expect(defineTheme).toHaveBeenCalledWith('npmrunner-light', expect.objectContaining({
+            base: 'vs',
+            inherit: true,
+            colors: expect.objectContaining({ 'editor.background': '#d1cabb' })
+        }));
     });
 });

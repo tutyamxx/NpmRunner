@@ -7,6 +7,8 @@
     --console-bg: #1e1e1e;
     --console-text: #d4d4d4;
     --console-error: #f48771;
+    --console-success: #238636;
+    --console-glow-error: #ff6347;
     --warning-bg: #333;
     --warning-text: #f48771;
     --button-bg: #0e639c;
@@ -42,6 +44,8 @@ body.light {
     --console-bg: #d1cabb;
     --console-text: #2a2a2a;
     --console-error: #9a3324;
+    --console-success: #1b5e20;
+    --console-glow-error: #e5533a;
     --warning-bg: #c9bfa9;
     --warning-text: #7a4f00;
     --button-bg: #a67c00;
@@ -115,6 +119,32 @@ pre {
     box-sizing: border-box;
 }
 
+.package-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.package-info-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    box-shadow: inset 0 0 12px color-mix(in srgb, var(--accent) 10%, transparent);
+    backdrop-filter: blur(4px);
+}
+
 .runner-container {
     display: grid;
     grid-template-rows: 1fr 1fr;
@@ -135,9 +165,62 @@ pre {
 .runner-console {
     display: flex;
     flex-direction: column;
+    height: auto;
+    margin: 0 4px 6px 0;
     background-color: var(--console-bg);
     color: var(--console-text);
     border-radius: 4px;
+}
+
+.runner-console-running {
+    animation: runner-console-pulse 1.4s ease-in-out infinite;
+}
+
+.runner-console-success {
+    animation: runner-console-success 1s ease-out;
+}
+
+.runner-console-error {
+    animation: runner-console-error 1s ease-out;
+}
+
+@keyframes runner-console-pulse {
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent),
+            0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 1px var(--accent),
+            0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+}
+
+@keyframes runner-console-success {
+    from {
+        box-shadow:
+            0 0 0 1px var(--console-success),
+            0 0 24px color-mix(in srgb, var(--console-success) 55%, transparent);
+    }
+
+    to {
+        box-shadow: 0 0 0 1px transparent, 0 0 0 transparent;
+    }
+}
+
+@keyframes runner-console-error {
+    from {
+        box-shadow:
+            0 0 0 1px var(--console-glow-error),
+            0 0 24px color-mix(in srgb, var(--console-glow-error) 55%, transparent);
+    }
+
+    to {
+        box-shadow: 0 0 0 1px transparent, 0 0 0 transparent;
+    }
 }
 
 .runner-buttons {
@@ -286,6 +369,19 @@ pre {
     padding-bottom: 4px;
     margin-bottom: 4px;
     white-space: pre-wrap;
+    animation: runner-log-in 0.3s ease-out both;
+}
+
+@keyframes runner-log-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 .runner-log-error {
@@ -822,6 +918,13 @@ body.light .code-bg {
     .runner-action,
     .runner-action::before {
         transition: none;
+    }
+
+    .runner-console-running,
+    .runner-console-success,
+    .runner-console-error,
+    .runner-log {
+        animation: none;
     }
 }
 

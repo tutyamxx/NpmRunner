@@ -10,6 +10,7 @@ import rehypeKatex from 'rehype-katex';
 
 import Runner from './Runner';
 import { NpmLogo } from './Icons';
+import PackageInfo from './PackageInfo';
 import { useFetchReadme, defaultPkg } from '../hooks/useRunnerEffects';
 import { useNpmSearch } from '../hooks/useNpmSearch';
 import { usePackageRepository } from '../hooks/usePackageRepository';
@@ -111,6 +112,8 @@ const Sandbox = () => {
                         </ul>
                     )}
                 </div>
+
+                <PackageInfo key={currentPkg} pkg={currentPkg} />
 
                 <ReactMarkdown
                     rehypePlugins={[rehypeRaw, rehypeKatex]}

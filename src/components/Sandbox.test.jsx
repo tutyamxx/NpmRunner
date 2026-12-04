@@ -12,6 +12,9 @@ vi.mock('./Runner', () => ({
     )
 }));
 
+// --| Mock PackageInfo so its fetches don't consume the mocked responses below
+vi.mock('./PackageInfo', () => ({ default: () => null }));
+
 // --| Mock KaTeX CSS import so tests don't try to append to document.head
 vi.mock('katex/dist/katex.min.css', () => ({}));
 vi.mock('rehype-katex', () => ({

@@ -142,6 +142,64 @@ describe('🏖️ Runner Component', () => {
         expect(runButton).toHaveTextContent('▶ Run');
     });
 
+    it('Pulses the console while running and flashes success when done without errors', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+        const consolePanel = document.querySelector('.runner-console');
+
+        expect(consolePanel).toHaveClass('runner-console-idle');
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+        expect(consolePanel).toHaveClass('runner-console-running');
+
+        fireEvent(window, new MessageEvent('message', { data: { type: 'log', args: ['hi'] } }));
+        fireEvent(window, new MessageEvent('message', { data: { type: 'done' } }));
+        expect(consolePanel).toHaveClass('runner-console-success');
+    });
+
+    it('Flashes error when the run logged an error', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+        fireEvent(window, new MessageEvent('message', { data: { type: 'error', args: ['boom'] } }));
+        fireEvent(window, new MessageEvent('message', { data: { type: 'done' } }));
+
+        expect(document.querySelector('.runner-console')).toHaveClass('runner-console-error');
+    });
+
+    it('Flashes error when the code fails before running', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="!!invalid code!!" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        expect(document.querySelector('.runner-console')).toHaveClass('runner-console-error');
+    });
+
+    it('Replays the console animation when the same failure happens twice in a row', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="!!invalid code!!" />);
+        const consolePanel = document.querySelector('.runner-console');
+        const animationValues = [];
+        const animationSetter = vi.fn((value) => animationValues.push(value));
+
+        Object.defineProperty(consolePanel.style, 'animation', { set: animationSetter, get: () => '', configurable: true });
+
+        const runButton = rtlScreen.getByRole('button', { name: /run/i });
+        fireEvent.click(runButton);
+        fireEvent.click(runButton);
+
+        expect(consolePanel).toHaveClass('runner-console-error');
+        expect(animationValues).toEqual(['none', '', 'none', '']);
+    });
+
+    it('Flashes error when transpiling fails after the run started', async () => {
+        transpileTsMock.mockRejectedValue(new Error('wasm failed'));
+        renderWithTheme(<Runner pkg="test-package" initialCode="let broken value" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: 'TS' }));
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        await waitFor(() => expect(document.querySelector('.runner-console')).toHaveClass('runner-console-error'));
+    });
+
     it('Uses defaultPkg when pkg prop is not provided', () => {
         renderWithTheme(<Runner initialCode="console.log('hi')" />);
         expect(rtlScreen.getByTestId('monaco-editor')).toHaveValue('console.log(\'hi\')');

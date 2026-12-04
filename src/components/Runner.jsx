@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import CodeEditor from './CodeEditor';
 import { Spinner, GitHubIcon } from './Icons';
@@ -85,6 +85,7 @@ const buildSyntaxErrorLogs = (err, jsCode, isTs) => {
  */
 const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const iframeRef = useRef(null);
+    const consoleRef = useRef(null);
 
     // --| States XD
     const [logs, setLogs] = useState([]);
@@ -94,11 +95,40 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const [language, setLanguage] = useState(() => detectLanguage(initialCode ?? ''));
     const isTs = language === 'ts';
 
+    // --| Drives the console glow: 'idle' | 'running' | 'success' | 'error'
+    const [runOutcome, setRunOutcome] = useState('idle');
+    const [wasLoading, setWasLoading] = useState(loading);
+    const [runCount, setRunCount] = useState(0);
+
+    // --| When a run finishes via the iframe, pick success or error from the logged output
+    if (loading !== wasLoading) {
+        setWasLoading(loading);
+
+        if (!loading && runOutcome === 'running') {
+            setRunOutcome(logs.some((log) => log?.type === 'error') ? 'error' : 'success');
+        }
+    }
+
     // --| Theme related (global via ThemeProvider)
     const { theme, toggleTheme } = useTheme();
     const isDark = theme === 'dark';
 
     useAutoHideNotification(notification, setNotification);
+
+    // --| Replay the console animation on every run, even when the class did not change (e.g. two syntax errors in a row).
+    // --| Finished CSS animations are gone from getAnimations(), so restart by clearing the animation and forcing a reflow.
+    useEffect(() => {
+        const consoleElement = consoleRef.current;
+
+        if (!runCount || !consoleElement) {
+            return;
+        }
+
+        consoleElement.style.animation = 'none';
+        void consoleElement.offsetWidth;
+        consoleElement.style.animation = '';
+    }, [runCount]);
+
     useIframeListener(setLogs, setLoading);
     useInitialCodeUpdate(initialCode, code, setCode);
 
@@ -121,6 +151,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const fail = (message) => {
         setNotification(`🏖️ ${message}`);
         setLoading(false);
+        setRunOutcome('error');
     };
 
     // --| Validate plain JS and run it in the iframe, dynamically resolving ESM imports
@@ -151,6 +182,8 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
         setLogs([]);
         setNotification('');
         setLoading(true);
+        setRunOutcome('running');
+        setRunCount((count) => count + 1);
 
         if (!code.trim()) {
             fail('Nothing to run!');
@@ -185,7 +218,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
             {notification && <div className="runner-notification">{notification}</div>}
 
             {/* Console */}
-            <div className="runner-console">
+            <div ref={consoleRef} className={`runner-console runner-console-${runOutcome}`}>
                 <div className="runner-buttons">
                     <button onClick={run} disabled={loading} className="runner-action runner-button-run">
                         {loading ? <Spinner /> : '▶ Run'}

@@ -19,6 +19,7 @@ export const buildIframeSrcdoc = (importLines, transformedCode) => {
 
     const internalHelpers = `
         const replacer = (${getCircularReplacer?.toString()})();
+        const regexAwareReplacer = (key, value) => replacer(key, value instanceof RegExp ? String(value) : value);
 
         const safeStringify = (obj) => {
             try {
@@ -27,7 +28,11 @@ export const buildIframeSrcdoc = (importLines, transformedCode) => {
                     return JSON.stringify({ name: obj.name, message: obj.message }, null, 2);
                 }
 
-                return JSON.stringify(obj, replacer, 2);
+                if (obj instanceof RegExp) {
+                    return String(obj);
+                }
+
+                return JSON.stringify(obj, regexAwareReplacer, 2);
             } catch (e) {
                 return "[Unserializable Object]";
             }

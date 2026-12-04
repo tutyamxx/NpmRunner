@@ -108,6 +108,14 @@ describe('🏖️ buildIframeSrcdoc', () => {
         expect(result).toContain('message: obj.message');
     });
 
+    it('Serializes RegExp values as /source/flags instead of {}', () => {
+        result = buildIframeSrcdoc('', '');
+
+        expect(result).toContain('if (obj instanceof RegExp)');
+        expect(result).toContain('value instanceof RegExp ? String(value) : value');
+        expect(result).toContain('JSON.stringify(obj, regexAwareReplacer, 2)');
+    });
+
     it('Does not inline raw require or import statements in transformed code', () => {
         transformedCode = `
             import React from 'react';

@@ -147,4 +147,16 @@ describe('🏖️ buildIframeSrcdoc', () => {
         expect(result).toContain('catch (e)');
         expect(result).toContain('"[Unserializable Object]"');
     });
+
+    it('Adds a fallback error handler before the module that reports errors and ends loading', () => {
+        result = buildIframeSrcdoc('', '');
+
+        const fallbackIndex = result.indexOf('<script>');
+        const moduleIndex = result.indexOf('<script type="module">');
+
+        expect(fallbackIndex).toBeGreaterThan(-1);
+        expect(fallbackIndex).toBeLessThan(moduleIndex);
+        expect(result.slice(fallbackIndex, moduleIndex)).toContain(`parent.postMessage({ type: 'error', args: [String(error ?? msg)] }, '${mockOrigin}')`);
+        expect(result.slice(fallbackIndex, moduleIndex)).toContain(`parent.postMessage({ type: 'done' }, '${mockOrigin}')`);
+    });
 });

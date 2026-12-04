@@ -41,6 +41,16 @@ export const buildIframeSrcdoc = (importLines, transformedCode) => {
         <!DOCTYPE html>
         <html lang="en">
         <body>
+            <script>
+                // --| Fallback until the module below sets its own handlers: reports errors it cannot catch itself
+                // --| (e.g. a SyntaxError in the generated code) and ends loading, so the runner never hangs
+                window.onerror = (msg, url, line, col, error) => {
+                    parent.postMessage({ type: 'error', args: [String(error ?? msg)] }, '${appOrigin}');
+                    parent.postMessage({ type: 'done' }, '${appOrigin}');
+
+                    return false;
+                };
+            </script>
             <script type="module">
                 ${internalHelpers}
 

@@ -133,4 +133,45 @@ describe('🏖️ buildImports', () => {
         expect(transformedCode).not.toContain('import qrcode');
         expect(transformedCode).not.toContain('import { QueryClient }');
     });
+
+    it('Ignores imports and requires inside comments', () => {
+        code = `
+            var console = require("console")
+            // var console = require("console-browserify")
+            /* import x from 'commented-out'; */
+            console.log("hello world!")
+        `;
+
+        const { importLines } = buildImports(code);
+
+        expect(importLines.match(/__load\(/g)).toHaveLength(1);
+        expect(importLines).toContain('"console"');
+        expect(importLines).not.toContain('console-browserify');
+        expect(importLines).not.toContain('commented-out');
+    });
+
+    it('Keeps only the last binding when a README re-declares a name', () => {
+        code = `
+            var _ = require('lodash');
+            var _ = require('lodash/core');
+        `;
+
+        const { importLines } = buildImports(code);
+
+        expect(importLines.match(/const _ = /g)).toHaveLength(1);
+        expect(importLines).toContain('__load("lodash/core")');
+        expect(importLines).not.toContain('__load("lodash")');
+    });
+
+    it('Keeps https URLs in strings when stripping comments', () => {
+        code = `
+            const api = require('axios');
+            api.get('https://example.com');
+        `;
+
+        const { importLines, transformedCode } = buildImports(code);
+
+        expect(importLines).toContain('"axios"');
+        expect(transformedCode).toContain('https://example.com');
+    });
 });

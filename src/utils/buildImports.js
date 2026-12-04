@@ -3,6 +3,9 @@ const IMPORT_REGEX = /\bimport\s+([^;'"]+?)\s+from\s+['"]([^'"]+)['"]/g;
 const REQUIRE_REGEX = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*|\{[^}]+\})\s*=\s*require\(\s*['"]([^'"]+)['"]\s*\)/g;
 const INLINE_REQUIRE_REGEX = /require\(\s*['"]([^'"]+)['"]\s*\)/g;
 
+// --| Block and line comments (`://` in URLs is not treated as a comment)
+const COMMENT_REGEX = /\/\*[\s\S]*?\*\/|(^|[^:\\])\/\/.*$/gm;
+
 /**
  * Encodes each segment of an npm specifier for use in a CDN URL.
  * Scopes (`@scope`), versions (`pkg@1.2.3`) and subpaths (`pkg/sub`) are preserved.
@@ -18,6 +21,7 @@ const encodeScopedPackage = (pkg = '') => pkg.split('/').map((segment) => encode
 /**
  * Runtime helper injected once into the iframe (instead of one try/catch block per import).
  * `__load` races esm.sh and Skypack and returns `{}` if both fail.
+ * Uses `globalThis.console` because user code may declare its own `console` binding (`var console = require('console')`).
  */
 const LOADER = `
     const __load = async (pkg) => {
@@ -27,10 +31,10 @@ const LOADER = `
                 import('https://cdn.skypack.dev/' + pkg)
             ]);
         } catch (err) {
-            console.error('[Package Error]', pkg, '⚠️ Failed to run script. It might be expecting a node runtime.');
+            globalThis.console.error('[Package Error]', pkg, '⚠️ Failed to run script. It might be expecting a node runtime.');
 
             for (const e of err?.errors ?? []) {
-                console.error(e?.message ?? e?.code ?? e);
+                globalThis.console.error(e?.message ?? e?.code ?? e);
             }
 
             return {};
@@ -77,9 +81,15 @@ const buildDeclarations = (specifier, ref) => {
  */
 export const buildImports = (code = '') => {
     const source = code ?? '';
-
     const toEntry = ([, specifier, pkg]) => ({ specifier: specifier.trim(), pkg });
-    const imports = [...source.matchAll(IMPORT_REGEX), ...source.matchAll(REQUIRE_REGEX)].map(toEntry);
+
+    // --| Ignore imports/requires inside comments, e.g. `// var console = require("console-browserify")`
+    const activeSource = source.replace(COMMENT_REGEX, '$1');
+    const entries = [...activeSource.matchAll(IMPORT_REGEX), ...activeSource.matchAll(REQUIRE_REGEX)].map(toEntry);
+
+    // --| README samples often re-declare a name (`var _ = require('lodash'); var _ = require('lodash/core');`).
+    // --| Keep only the last entry per binding so the generated `const` declarations never clash
+    const imports = [...new Map(entries.map((entry) => [entry.specifier, entry])).values()];
 
     const transformedCode = source
         .replace(IMPORT_REGEX, '')

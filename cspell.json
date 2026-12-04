@@ -31,7 +31,8 @@
     "consolelog",
     "unstub",
     "Noncommercial",
-    "npmrunner"
+    "npmrunner",
+    "reflow"
   ],
   "ignorePaths": [
     "node_modules/**",

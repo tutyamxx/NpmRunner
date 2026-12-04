@@ -9,43 +9,11 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 import Runner from './Runner';
+import { NpmLogo } from './Icons';
 import { useFetchReadme, defaultPkg } from '../hooks/useRunnerEffects';
 import { useNpmSearch } from '../hooks/useNpmSearch';
 import { usePackageRepository } from '../hooks/usePackageRepository';
 import { useRef, useState, useEffect } from 'react';
-
-/**
- * NpmLogo React component
- *
- * Renders a compact SVG badge for the official npm logo.
- * The badge is a red rectangle with the "npm" wordmark centered in white.
- * Height is adjustable via props while maintaining the aspect ratio.
- *
- * @param   {Object}      props             - Component props
- * @param   {number}      [props.height=14] - Height of the SVG in pixels. Width scales automatically to maintain aspect ratio.
- * @returns {JSX.Element}                   The SVG element representing the npm logo
- */
-const NpmLogo = ({ height = 14 }) => (
-    <svg
-        height={height}
-        viewBox="0 0 72 20"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ display: 'block' }}
-    >
-        <rect width="72" height="20" rx="2" fill="#CB3837" />
-        <text
-            x="36"
-            y="15"
-            textAnchor="middle"
-            fontSize="14"
-            fontWeight="700"
-            fill="#ffffff"
-            fontFamily="Arial, Helvetica, sans-serif"
-        >
-            npm
-        </text>
-    </svg>
-);
 
 /**
  * Sandbox component that fetches the README of an NPM package

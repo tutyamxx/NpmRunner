@@ -140,8 +140,29 @@ describe('🏖️ Runner Component', () => {
         const runButton = rtlScreen.getByRole('button', { name: /run/i });
         fireEvent.click(runButton);
 
-        expect(rtlScreen.getByText(/Syntax Error:/i)).toBeInTheDocument();
+        expect(document.querySelector('.runner-notification')).toHaveTextContent(/Syntax Error:/i);
         expect(runButton).not.toBeDisabled();
+    });
+
+    it('Logs the syntax error, the marked line and a hint to the console', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode={'const first = 1;\nconst total = ;'} />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        const logs = document.querySelector('.runner-logs');
+        expect(logs).toHaveTextContent(/❌ Syntax Error: Unexpected token \(2:14\)/);
+        expect(logs).toHaveTextContent('2 | const total = ;');
+        expect(logs).toHaveTextContent(/Check the marked line/);
+        expect(logs.querySelectorAll('.runner-log-error')).toHaveLength(3);
+    });
+
+    it('Hints to switch to TS when TS code fails to parse in JS mode', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="const total: number = 1;" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: 'JS' }));
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        expect(document.querySelector('.runner-logs')).toHaveTextContent(/This looks like TypeScript/);
     });
 
     it('Shows fancy "Building bundle" message while code is running', async () => {

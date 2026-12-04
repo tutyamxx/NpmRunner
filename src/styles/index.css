@@ -152,7 +152,6 @@ pre {
     min-width: 120px;
 }
 
-/* --| Outer shadow instead of a border, so the switch is exactly as tall as the other buttons */
 .runner-language-switch {
     display: inline-flex;
     min-width: 120px;

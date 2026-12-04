@@ -96,6 +96,7 @@ const AboutModal = () => {
                             <a href="https://www.npmjs.com" target="_blank" rel="noreferrer" className="about-link">npm</a>{' '}
                             packages. Search one, read its docs and run code with it instantly, no project and no{' '}
                             <code className="about-code">npm install</code> needed.
+                            Write your code in <strong>JavaScript</strong> or <strong>TypeScript</strong>, both are supported.
                         </p>
 
                         <div className="about-grid">

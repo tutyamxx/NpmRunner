@@ -481,6 +481,7 @@ pre {
 
     .runner-console {
         height: auto;
+        margin: 0 4px 6px;
         overflow-y: auto;
         padding: 8px;
         font-size: 14px;

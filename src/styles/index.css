@@ -22,7 +22,6 @@ html,
 body {
     height: 100%;
     margin: 0;
-    background: var(--bg);
     color: var(--text);
     overscroll-behavior: none;
     text-size-adjust: 100%;
@@ -481,7 +480,7 @@ pre {
 
     .runner-console {
         height: auto;
-        margin: 0 4px 6px;
+        margin: 0 4px calc(16px + env(safe-area-inset-bottom));
         overflow-y: auto;
         padding: 8px;
         font-size: 14px;
@@ -564,6 +563,7 @@ pre {
 }
 
 body {
+    background: var(--bg);
     scrollbar-width: thin;
     scrollbar-color: var(--accent) var(--panel);
 }

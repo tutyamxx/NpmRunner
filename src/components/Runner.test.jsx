@@ -76,6 +76,30 @@ describe('🏖️ Runner Component', () => {
         expect(document.querySelector('.runner-logs')).toBeEmptyDOMElement();
     });
 
+    it.each([
+        ['test-package', '/sandbox/test-package'],
+        ['@scope/pkg', '/sandbox/%40scope%2Fpkg']
+    ])('Copies the share URL for %s and shows a notification', async (pkg, path) => {
+        const writeText = vi.fn().mockResolvedValue();
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        renderWithTheme(<Runner pkg={pkg} initialCode="console.log('hi')" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /share/i }));
+
+        expect(writeText).toHaveBeenCalledWith(`${window.location.origin}${path}`);
+        expect(await rtlScreen.findByText(/package link copied/i)).toBeInTheDocument();
+    });
+
+    it('Shows the share URL in a notification if copying fails', async () => {
+        const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /share/i }));
+
+        expect(await rtlScreen.findByText(/could not copy link: .*\/sandbox\/test-package/i)).toBeInTheDocument();
+    });
+
     it('Toggles theme when Light Theme button is clicked', () => {
         renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
 

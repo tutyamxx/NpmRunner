@@ -102,6 +102,22 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     useIframeListener(setLogs, setLoading);
     useInitialCodeUpdate(initialCode, code, setCode);
 
+    /**
+     * Copies a shareable sandbox URL for the current package to the clipboard.
+     *
+     * @returns {Promise<void>}
+     */
+    const sharePackageUrl = async () => {
+        const shareUrl = `${window.location.origin}/sandbox/${encodeURIComponent(pkg)}`;
+
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setNotification('🔗 Package link copied!');
+        } catch {
+            setNotification(`🏖️ Could not copy link: ${shareUrl}`);
+        }
+    };
+
     const fail = (message) => {
         setNotification(`🏖️ ${message}`);
         setLoading(false);
@@ -195,6 +211,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                     <button onClick={toggleTheme} className="runner-action">
                         {isDark ? '🌖 Light' : '🌘 Dark'} Theme
                     </button>
+                    <button onClick={sharePackageUrl} className="runner-action" title={`Copy link to ${pkg}`}>🔗 Share</button>
 
                     {loading && (
                         <div className="runner-loading-fancy-container">

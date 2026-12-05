@@ -5,7 +5,7 @@ import { GitHubIcon } from './Icons';
 
 const FEATURES = [
     { icon: '🔎', title: 'Try before you install', text: 'Test-drive any npm package in seconds, before it touches your project.' },
-    { icon: '📖', title: 'Docs next to code', text: 'The package README is rendered beside the editor, and the editor smartly picks a code sample from it to start with.' },
+    { icon: '📖', title: 'Docs next to code', text: 'The README renders beside the editor, which auto-selects a starter code sample from it.' },
     { icon: '⚡', title: 'Instant experiments', text: 'Prototype a snippet, poke at an API or reproduce a bug without any setup.' },
     { icon: '🧪', title: 'Compare packages', text: 'Jump between packages quickly to see how each one behaves.' },
     {

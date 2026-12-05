@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import PropTypes from 'prop-types';
+import { GitHubIcon } from './Icons';
 
 const FEATURES = [
     { icon: '🔎', title: 'Try before you install', text: 'Test-drive any npm package in seconds, before it touches your project.' },
@@ -27,14 +29,16 @@ const STEPS = [
 ];
 
 /**
- * Footer "About" button that opens a modal explaining what NpmRunner is useful for.
+ * Round "?" help button that opens a modal explaining what NpmRunner is useful for.
  * Rendered in a portal and styled with the theme variables, so it follows dark and light mode.
  * Closes only with the ✕ or Got it buttons (not Escape or a backdrop click), and returns focus to the trigger.
  *
  * @component
- * @returns {JSX.Element} The trigger button and, when open, the modal
+ * @param   {Object}      props
+ * @param   {string}      props.repoUrl - GitHub repository URL shown as a link card
+ * @returns {JSX.Element}               The trigger button and, when open, the modal
  */
-const AboutModal = () => {
+const AboutModal = ({ repoUrl }) => {
     const [isOpen, setIsOpen] = useState(false);
     const triggerRef = useRef(null);
     const closeButtonRef = useRef(null);
@@ -59,11 +63,13 @@ const AboutModal = () => {
             <button
                 ref={triggerRef}
                 type="button"
-                className="runner-footer-link runner-footer-about"
+                className="about-trigger"
                 aria-haspopup="dialog"
+                aria-label="What is NpmRunner?"
+                title="What is NpmRunner?"
                 onClick={() => setIsOpen(true)}
             >
-                About
+                ?
             </button>
 
             {isOpen && createPortal(
@@ -98,6 +104,15 @@ const AboutModal = () => {
                             {STEPS.map((step) => <li key={step}>{step}</li>)}
                         </ol>
 
+                        <a href={repoUrl} target="_blank" rel="noreferrer" className="about-repo">
+                            <span className="about-repo-icon" aria-hidden="true"><GitHubIcon /></span>
+                            <span className="about-repo-text">
+                                <span className="about-repo-name">{repoUrl?.replace('https://github.com/', '')}</span>
+                                <span className="about-repo-hint">Open source on GitHub, drop a ⭐ if you like it</span>
+                            </span>
+                            <span className="about-repo-arrow" aria-hidden="true">↗</span>
+                        </a>
+
                         <button type="button" className="runner-action about-confirm" onClick={closeModal}>Got it</button>
                         <p className="about-note">Not affiliated with npm, Inc.</p>
                     </div>
@@ -106,6 +121,10 @@ const AboutModal = () => {
             )}
         </>
     );
+};
+
+AboutModal.propTypes = {
+    repoUrl: PropTypes.string.isRequired
 };
 
 export default AboutModal;

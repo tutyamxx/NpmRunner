@@ -2,18 +2,20 @@ import { render, screen as rtlScreen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AboutModal from './AboutModal';
 
+const REPO_URL = 'https://github.com/tutyamxx/NpmRunner';
+
 describe('🏖️ AboutModal', () => {
     const openModal = async () => {
         const user = userEvent.setup();
 
-        render(<AboutModal />);
-        await user.click(rtlScreen.getByRole('button', { name: /about/i }));
+        render(<AboutModal repoUrl={REPO_URL} />);
+        await user.click(rtlScreen.getByRole('button', { name: /what is npmrunner/i }));
 
         return user;
     };
 
     it('Is closed by default', () => {
-        render(<AboutModal />);
+        render(<AboutModal repoUrl={REPO_URL} />);
 
         expect(rtlScreen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -30,7 +32,7 @@ describe('🏖️ AboutModal', () => {
         await user.click(rtlScreen.getByRole('button', { name: 'Close' }));
 
         expect(rtlScreen.queryByRole('dialog')).not.toBeInTheDocument();
-        expect(rtlScreen.getByRole('button', { name: /about/i })).toHaveFocus();
+        expect(rtlScreen.getByRole('button', { name: /what is npmrunner/i })).toHaveFocus();
     });
 
     it('Closes with the Got it button', async () => {
@@ -57,5 +59,14 @@ describe('🏖️ AboutModal', () => {
 
         await user.click(dialog.parentElement);
         expect(rtlScreen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('Links to the GitHub repository in a new tab', async () => {
+        await openModal();
+
+        const repoLink = rtlScreen.getByRole('link', { name: /tutyamxx\/NpmRunner/i });
+        expect(repoLink).toHaveAttribute('href', REPO_URL);
+        expect(repoLink).toHaveAttribute('target', '_blank');
+        expect(repoLink).toHaveAttribute('rel', 'noreferrer');
     });
 });

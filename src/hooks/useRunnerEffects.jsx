@@ -14,6 +14,13 @@ export const npmRegistry = 'registry.npmjs.org';
 export const defaultPkg = 'contains-emoji';
 
 /**
+ * GitHub repository of this project.
+ *
+ * @type {string}
+ */
+export const REPO_URL = 'https://github.com/tutyamxx/NpmRunner';
+
+/**
  * Custom hook to fetch README and derive initial runner code
  *
  * @param   {string}                                  pkg - NPM package name

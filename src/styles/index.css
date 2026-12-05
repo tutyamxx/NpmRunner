@@ -929,18 +929,34 @@ body.light .code-bg {
     }
 }
 
-.runner-footer-about {
+.about-trigger {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
     min-height: 0;
+    margin-left: 6px;
     padding: 0;
-    background: none;
-    color: #cb3837;
+    vertical-align: middle;
+    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
     font: inherit;
-    font-weight: 700;
-    opacity: 1;
-    animation: about-bounce 5s ease-in-out infinite;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: about-bounce 5s ease-in-out infinite, about-ping 5s ease-out infinite;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
-.runner-footer-about:hover {
+.about-trigger:hover,
+.about-trigger:focus-visible {
+    background: var(--accent);
+    color: var(--bg);
+    outline: none;
     animation-play-state: paused;
 }
 
@@ -1093,6 +1109,96 @@ body.light .code-bg {
     font-weight: 700;
 }
 
+.about-repo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--panel)), var(--bg));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.about-repo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+    pointer-events: none;
+}
+
+.about-repo:hover,
+.about-repo:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent);
+    outline: none;
+}
+
+.about-repo:hover::before,
+.about-repo:focus-visible::before {
+    transform: translateX(100%);
+}
+
+.about-repo-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--accent);
+}
+
+.about-repo-icon svg {
+    width: 22px;
+    height: 22px;
+    margin: 0 !important;
+}
+
+.about-repo-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.about-repo-name {
+    overflow: hidden;
+    color: var(--accent);
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.about-repo-hint {
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.about-repo-arrow {
+    color: var(--accent);
+    font-size: 18px;
+    transition: transform 0.2s ease;
+}
+
+.about-repo:hover .about-repo-arrow,
+.about-repo:focus-visible .about-repo-arrow {
+    transform: translate(2px, -2px);
+}
+
 .about-confirm {
     display: block;
     min-width: 140px;
@@ -1128,6 +1234,17 @@ body.light .code-bg {
     }
 }
 
+@keyframes about-ping {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    24%,
+    100% {
+        box-shadow: 0 0 0 8px transparent;
+    }
+}
+
 @keyframes about-bounce {
     0% {
         transform: translateY(0);
@@ -1152,9 +1269,15 @@ body.light .code-bg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .runner-footer-about,
+    .about-trigger,
     .about-overlay,
     .about-modal {
         animation: none;
+    }
+
+    .about-repo,
+    .about-repo::before,
+    .about-repo-arrow {
+        transition: none;
     }
 }

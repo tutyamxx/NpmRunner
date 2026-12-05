@@ -57,6 +57,7 @@ describe('🏖️ Sandbox Component', () => {
         );
 
         await waitFor(() => expect(rtlScreen.getByText(/Test Package/i)).toBeInTheDocument());
+        expect(rtlScreen.getByRole('button', { name: /what is npmrunner/i })).toBeInTheDocument();
 
         await waitFor(() => {
             const el = rtlScreen.getByText(/Runner Component:/i);

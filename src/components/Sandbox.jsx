@@ -12,7 +12,8 @@ import rehypeKatex from 'rehype-katex';
 import Runner from './Runner';
 import { NpmLogo } from './Icons';
 import PackageInfo from './PackageInfo';
-import { useFetchReadme, defaultPkg } from '../hooks/useRunnerEffects';
+import AboutModal from './AboutModal';
+import { useFetchReadme, defaultPkg, REPO_URL } from '../hooks/useRunnerEffects';
 import { useNpmSearch } from '../hooks/useNpmSearch';
 import { usePackageRepository } from '../hooks/usePackageRepository';
 import { useRef, useState, useEffect } from 'react';
@@ -95,7 +96,9 @@ const Sandbox = () => {
     return (
         <div className="sandbox-grid">
             <div className="sandbox-readme">
-                <div className="search-label">Search <span className="search-label-npm">npm</span> package</div>
+                <div className="search-label">
+                    Search <span className="search-label-npm">npm</span> package <AboutModal repoUrl={REPO_URL} />
+                </div>
                 <div className="sandbox-search" ref={searchRef}>
                     <input
                         ref={inputRef}

@@ -1,3 +1,5 @@
+import { esmCdnUrl, skypackCdnUrl } from './constants';
+
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const IMPORT_REGEX = /\bimport\s+([^;'"]+?)\s+from\s+['"]([^'"]+)['"]/g;
 const REQUIRE_REGEX = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*|\{[^}]+\})\s*=\s*require\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -27,8 +29,8 @@ const LOADER = `
     const __load = async (pkg) => {
         try {
             return await Promise.any([
-                import('https://esm.sh/' + pkg + '?bundle&target=es2022'),
-                import('https://cdn.skypack.dev/' + pkg)
+                import('${esmCdnUrl}/' + pkg + '?bundle&target=es2022'),
+                import('${skypackCdnUrl}/' + pkg)
             ]);
         } catch (err) {
             globalThis.console.error('[Package Error]', pkg, '⚠️ Failed to run script. It might be expecting a node runtime.');
@@ -94,7 +96,7 @@ export const buildImports = (code = '') => {
     const transformedCode = source
         .replace(IMPORT_REGEX, '')
         .replace(REQUIRE_REGEX, '')
-        .replace(INLINE_REQUIRE_REGEX, (_, pkg) => `await import('https://esm.sh/${encodeScopedPackage(pkg)}?bundle')`);
+        .replace(INLINE_REQUIRE_REGEX, (_, pkg) => `await import('${esmCdnUrl}/${encodeScopedPackage(pkg)}?bundle')`);
 
     const declarations = imports.flatMap(({ specifier, pkg }, i) => [
         `const __m${i} = await __load(${JSON.stringify(encodeScopedPackage(pkg))});`,

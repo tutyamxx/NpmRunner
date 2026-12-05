@@ -1,6 +1,5 @@
 import { logDevError } from './logDevError';
-
-const PROJECT_NAME = 'NpmRunner';
+import { projectName } from './constants';
 
 // --| ATA logs every step by default, keep the browser console clean
 const QUIET_LOGGER = { log: () => {}, error: () => {}, groupCollapsed: () => {}, groupEnd: () => {} };
@@ -33,7 +32,7 @@ const createTypeAcquirer = async (monaco) => {
     const registeredUris = new Set();
 
     const runTypeAcquisition = setupTypeAcquisition({
-        projectName: PROJECT_NAME,
+        projectName,
         typescript,
         logger: QUIET_LOGGER,
         delegate: {

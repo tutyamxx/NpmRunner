@@ -6,10 +6,9 @@ import { version } from '../../package.json';
 import {
     useAutoHideNotification,
     useIframeListener,
-    useInitialCodeUpdate,
-    defaultPkg,
-    REPO_URL
+    useInitialCodeUpdate
 } from '../hooks/useRunnerEffects';
+import { defaultPkg, repoUrl, authorUrl, runTimeoutMs } from '../utils/constants';
 import { useTheme } from '../context/ThemeProvider';
 import { buildImports } from '../utils/buildImports';
 import { buildIframeSrcdoc } from '../utils/buildIframeSrcdoc';
@@ -43,9 +42,6 @@ const detectLanguage = (code = '') => {
 
 // --| Get Vercel deployment commit (constant for the whole build)
 const commitHash = import.meta.env.VITE_COMMIT_SHA;
-
-// --| Max time a run may take before the sandbox iframe is torn down (covers infinite loops / hung imports)
-const RUN_TIMEOUT_MS = 15000;
 
 /**
  * Builds console lines for an acorn syntax error: the message, the offending line with a caret under the column, and a hint.
@@ -137,7 +133,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
 
     const stopStuckRun = useEffectEvent(() => {
         setIframeKey((key) => key + 1);
-        setLogs((current) => [...current, { type: 'error', text: `Execution timed out after ${RUN_TIMEOUT_MS / 1000}s, the sandbox was stopped.` }]);
+        setLogs((current) => [...current, { type: 'error', text: `Execution timed out after ${runTimeoutMs / 1000}s, the sandbox was stopped.` }]);
         setNotification('🏖️ Execution timed out');
         setLoading(false);
     });
@@ -147,7 +143,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
             return;
         }
 
-        const timeoutId = setTimeout(() => stopStuckRun(), RUN_TIMEOUT_MS);
+        const timeoutId = setTimeout(() => stopStuckRun(), runTimeoutMs);
 
         return () => clearTimeout(timeoutId);
     }, [loading]);
@@ -298,7 +294,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                         <div className="runner-footer-center">
                             ❤️ Made with love by{' '}
                             <a
-                                href="https://github.com/tutyamxx"
+                                href={authorUrl}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="runner-footer-link"
@@ -310,7 +306,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
 
                     <div className="runner-footer-github">
                         <a
-                            href={REPO_URL}
+                            href={repoUrl}
                             target="_blank"
                             rel="noreferrer"
                             className="runner-footer-link"
@@ -321,7 +317,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                         </a>
                         {' '}|{' '}
                         <a
-                            href={commitHash ? `${REPO_URL}/commit/${commitHash}` : '#'}
+                            href={commitHash ? `${repoUrl}/commit/${commitHash}` : '#'}
                             onClick={(e) => {
                                 if (!commitHash) {
                                     e.preventDefault();

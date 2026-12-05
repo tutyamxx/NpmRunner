@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { npmRegistry } from './useRunnerEffects';
+import { npmRegistry, npmSearchLimit, npmSearchDebounceMs } from '../utils/constants';
 import { logDevError } from '../utils/logDevError';
 
 /**
@@ -27,12 +27,12 @@ export const useNpmSearch = (query) => {
         let isCurrentQuery = true;
         const controller = new AbortController();
 
-        // --| Debounce search by 300ms
+        // --| Debounce search
         const timer = setTimeout(async () => {
             setLoading(true);
 
             try {
-                const response = await fetch(`https://${npmRegistry}/-/v1/search?text=${encodeURIComponent(trimmedQuery)}&size=50`, { signal: controller.signal });
+                const response = await fetch(`https://${npmRegistry}/-/v1/search?text=${encodeURIComponent(trimmedQuery)}&size=${npmSearchLimit}`, { signal: controller.signal });
 
                 if (!response.ok) {
                     logDevError(`Failed NPM search for "${trimmedQuery}": ${response.status} ${response.statusText}`);
@@ -52,7 +52,7 @@ export const useNpmSearch = (query) => {
             } finally {
                 if (isCurrentQuery) setLoading(false);
             }
-        }, 300);
+        }, npmSearchDebounceMs);
 
         return () => {
             isCurrentQuery = false;

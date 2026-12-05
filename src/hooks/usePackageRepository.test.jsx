@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { usePackageRepository } from './usePackageRepository';
-import { npmRegistry } from './useRunnerEffects';
+import { npmRegistry } from '../utils/constants';
 
 describe('🏖️ usePackageRepository hook', () => {
     beforeEach(() => {

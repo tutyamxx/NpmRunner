@@ -1,21 +1,20 @@
 import { render, screen as rtlScreen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AboutModal from './AboutModal';
-
-const REPO_URL = 'https://github.com/tutyamxx/NpmRunner';
+import { repoUrl } from '../utils/constants';
 
 describe('🏖️ AboutModal', () => {
     const openModal = async () => {
         const user = userEvent.setup();
 
-        render(<AboutModal repoUrl={REPO_URL} />);
+        render(<AboutModal repoUrl={repoUrl} />);
         await user.click(rtlScreen.getByRole('button', { name: /what is npmrunner/i }));
 
         return user;
     };
 
     it('Is closed by default', () => {
-        render(<AboutModal repoUrl={REPO_URL} />);
+        render(<AboutModal repoUrl={repoUrl} />);
 
         expect(rtlScreen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -65,7 +64,7 @@ describe('🏖️ AboutModal', () => {
         await openModal();
 
         const repoLink = rtlScreen.getByRole('link', { name: /tutyamxx\/NpmRunner/i });
-        expect(repoLink).toHaveAttribute('href', REPO_URL);
+        expect(repoLink).toHaveAttribute('href', repoUrl);
         expect(repoLink).toHaveAttribute('target', '_blank');
         expect(repoLink).toHaveAttribute('rel', 'noreferrer');
     });

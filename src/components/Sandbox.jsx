@@ -13,7 +13,8 @@ import Runner from './Runner';
 import { NpmLogo } from './Icons';
 import PackageInfo from './PackageInfo';
 import AboutModal from './AboutModal';
-import { useFetchReadme, defaultPkg, REPO_URL } from '../hooks/useRunnerEffects';
+import { useFetchReadme } from '../hooks/useRunnerEffects';
+import { defaultPkg, repoUrl } from '../utils/constants';
 import { useNpmSearch } from '../hooks/useNpmSearch';
 import { usePackageRepository } from '../hooks/usePackageRepository';
 import { useRef, useState, useEffect } from 'react';
@@ -97,7 +98,7 @@ const Sandbox = () => {
         <div className="sandbox-grid">
             <div className="sandbox-readme">
                 <div className="search-label">
-                    Search <span className="search-label-npm">npm</span> package <AboutModal repoUrl={REPO_URL} />
+                    Search <span className="search-label-npm">npm</span> package <AboutModal repoUrl={repoUrl} />
                 </div>
                 <div className="sandbox-search" ref={searchRef}>
                     <input

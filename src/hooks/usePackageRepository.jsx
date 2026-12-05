@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { npmRegistry } from './useRunnerEffects';
+import { npmRegistry } from '../utils/constants';
 import { logDevError } from '../utils/logDevError';
 
 /**

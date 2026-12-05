@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { extractJsImportCode } from '../utils/extractJsImportCode';
-
-/**
- * Default npm registry host.
- * Used for resolving and downloading packages from the public npm registry.
- */
-export const npmRegistry = 'registry.npmjs.org';
-
-/**
- * The default package name used in the app.
- */
-export const defaultPkg = 'contains-emoji';
-
-/**
- * GitHub repository of this project.
- *
- * @type {string}
- */
-export const REPO_URL = 'https://github.com/tutyamxx/NpmRunner';
+import { npmRegistry, defaultPkg, notificationDurationMs } from '../utils/constants';
 
 /**
  * Custom hook to fetch README and derive initial runner code
@@ -104,15 +87,15 @@ export const getInitialTheme = () => {
 /**
  * Custom React hook that automatically hides a notification after a specified duration.
  *
- * @param {string}                 notification    - The current notification message.
- * @param {function(string): void} setNotification - Function to update the notification state.
- * @param {number}                 [duration=3000] - Time in milliseconds before the notification is cleared. Defaults to 3000ms.
+ * @param {string}                 notification                      - The current notification message.
+ * @param {function(string): void} setNotification                   - Function to update the notification state.
+ * @param {number}                 [duration=notificationDurationMs] - Time in milliseconds before the notification is cleared.
  *
  * @example
  * const [notification, setNotification] = useState('');
  * useAutoHideNotification(notification, setNotification, 5000);
  */
-export const useAutoHideNotification = (notification, setNotification, duration = 3000) => {
+export const useAutoHideNotification = (notification, setNotification, duration = notificationDurationMs) => {
     useEffect(() => {
         if (!notification) return;
 

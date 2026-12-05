@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react';
-import { npmRegistry } from './useRunnerEffects';
+import { npmRegistry, npmWeeklyDownloadsApi } from '../utils/constants';
 import { logDevError } from '../utils/logDevError';
-
-/**
- * Npm downloads API endpoint for last week's download count.
- */
-const npmWeeklyDownloadsApi = 'api.npmjs.org/downloads/point/last-week';
 
 /**
  * Picks the latest version's display fields out of npm registry metadata.

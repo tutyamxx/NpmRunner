@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Sandbox from './components/Sandbox';
 import CodeBackground from './components/CodeBackground';
-import { defaultPkg } from './hooks/useRunnerEffects';
+import { defaultPkg } from './utils/constants';
 import { ThemeProvider } from './context/ThemeProvider';
 import './styles/index.css';
 

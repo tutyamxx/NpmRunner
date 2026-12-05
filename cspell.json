@@ -32,7 +32,8 @@
     "unstub",
     "Noncommercial",
     "npmrunner",
-    "reflow"
+    "reflow",
+    "nosniff"
   ],
   "ignorePaths": [
     "node_modules/**",

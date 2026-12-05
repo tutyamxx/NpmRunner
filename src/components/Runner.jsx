@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import CodeEditor from './CodeEditor';
 import { Spinner, GitHubIcon } from './Icons';
@@ -45,6 +45,9 @@ const detectLanguage = (code = '') => {
 
 // --| Get Vercel deployment commit (constant for the whole build)
 const commitHash = import.meta.env.VITE_COMMIT_SHA;
+
+// --| Max time a run may take before the sandbox iframe is torn down (covers infinite loops / hung imports)
+const RUN_TIMEOUT_MS = 15000;
 
 /**
  * Builds console lines for an acorn syntax error: the message, the offending line with a caret under the column, and a hint.
@@ -100,6 +103,9 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const [wasLoading, setWasLoading] = useState(loading);
     const [runCount, setRunCount] = useState(0);
 
+    // --| Changing the key remounts the iframe, killing whatever is still running inside it
+    const [iframeKey, setIframeKey] = useState(0);
+
     // --| When a run finishes via the iframe, pick success or error from the logged output
     if (loading !== wasLoading) {
         setWasLoading(loading);
@@ -130,6 +136,23 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     }, [runCount]);
 
     useIframeListener(setLogs, setLoading, iframeRef);
+
+    const stopStuckRun = useEffectEvent(() => {
+        setIframeKey((key) => key + 1);
+        setLogs((current) => [...current, { type: 'error', text: `Execution timed out after ${RUN_TIMEOUT_MS / 1000}s, the sandbox was stopped.` }]);
+        setNotification('🏖️ Execution timed out');
+        setLoading(false);
+    });
+
+    useEffect(() => {
+        if (!loading) {
+            return;
+        }
+
+        const timeoutId = setTimeout(() => stopStuckRun(), RUN_TIMEOUT_MS);
+
+        return () => clearTimeout(timeoutId);
+    }, [loading]);
     useInitialCodeUpdate(initialCode, code, setCode);
 
     /**
@@ -319,6 +342,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                 </div>
 
                 <iframe
+                    key={iframeKey}
                     ref={iframeRef}
                     id="runner-iframe"
                     title="Runner Iframe"

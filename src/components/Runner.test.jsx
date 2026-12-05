@@ -1,4 +1,4 @@
-import { render, screen as rtlScreen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen as rtlScreen, fireEvent, waitFor, act } from '@testing-library/react';
 import { vi } from 'vitest';
 import Runner from './Runner';
 import { ThemeProvider } from '../context/ThemeProvider';
@@ -77,6 +77,45 @@ describe('🏖️ Runner Component', () => {
 
         fireEvent.click(rtlScreen.getByRole('button', { name: /clear console/i }));
         expect(document.querySelector('.runner-logs')).toBeEmptyDOMElement();
+    });
+
+    it('Stops a run that never finishes and resets the sandbox iframe', () => {
+        vi.useFakeTimers();
+
+        try {
+            renderWithTheme(<Runner pkg="test-package" initialCode="while (true) {}" />);
+            const runButton = rtlScreen.getByRole('button', { name: /run/i });
+            const originalIframe = document.getElementById('runner-iframe');
+
+            fireEvent.click(runButton);
+            expect(runButton).toBeDisabled();
+
+            act(() => vi.advanceTimersByTime(14999));
+            expect(runButton).toBeDisabled();
+
+            act(() => vi.advanceTimersByTime(1));
+            expect(runButton).not.toBeDisabled();
+            expect(document.querySelector('.runner-logs')).toHaveTextContent(/timed out after 15s/i);
+            expect(document.querySelector('.runner-console')).toHaveClass('runner-console-error');
+            expect(document.getElementById('runner-iframe')).not.toBe(originalIframe);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('Does not time out a run that finished in time', () => {
+        vi.useFakeTimers();
+
+        try {
+            renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+            fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+            postFromIframe({ type: 'done' });
+
+            act(() => vi.advanceTimersByTime(20000));
+            expect(document.querySelector('.runner-logs')).not.toHaveTextContent(/timed out/i);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('Ignores console messages that do not come from the sandbox iframe', () => {

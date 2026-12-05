@@ -145,18 +145,19 @@ export const getCircularReplacer = () => {
  * - Listens for messages posted to `window`, ignoring any not sent by the sandbox iframe.
  * - Safely formats arguments, including handling circular references.
  * - Updates a logs state array with objects containing `type` ('log' | 'error') and formatted `text`.
- * - Stops a loading state when a message of type `'done'` is received.
+ * - Stops a loading state when a message of type `'done'` is received, and reports its `buildMs` / `durationMs` timings.
  *
- * @param {function(Array<{type: string, text: string}>): void} setLogs    - State setter for logs array.
- * @param {function(boolean): void}                             setLoading - State setter for loading indicator.
- * @param {{current: HTMLIFrameElement | null}}                 iframeRef  - Ref to the sandbox iframe allowed to post messages.
+ * @param {function(Array<{type: string, text: string}>): void}            setLogs         - State setter for logs array.
+ * @param {function(boolean): void}                                        setLoading      - State setter for loading indicator.
+ * @param {{current: HTMLIFrameElement | null}}                            iframeRef       - Ref to the sandbox iframe allowed to post messages.
+ * @param {function({buildMs: number | null, runMs: number | null}): void} [setRunTimings] - State setter for the package build and code run times in milliseconds.
  *
  * @example
  * const [logs, setLogs] = useState([]);
  * const [loading, setLoading] = useState(true);
- * useIframeListener(setLogs, setLoading, iframeRef);
+ * useIframeListener(setLogs, setLoading, iframeRef, setRunTimings);
  */
-export const useIframeListener = (setLogs, setLoading, iframeRef) => {
+export const useIframeListener = (setLogs, setLoading, iframeRef, setRunTimings) => {
     useEffect(() => {
         // --| Helper to safely stringify objects/arrays with circular references
         const formatArg = (arg) => {
@@ -185,13 +186,18 @@ export const useIframeListener = (setLogs, setLoading, iframeRef) => {
                 ]);
             }
 
-            if (type === 'done') setLoading(false);
+            if (type === 'done') {
+                const toTiming = (value) => (Number.isFinite(value) && value >= 0 ? value : null);
+
+                setLoading(false);
+                setRunTimings?.({ buildMs: toTiming(msgEvent?.data?.buildMs), runMs: toTiming(msgEvent?.data?.durationMs) });
+            }
         };
 
         window.addEventListener('message', messageHandler);
 
         return () => window.removeEventListener('message', messageHandler);
-    }, [setLogs, setLoading, iframeRef]);
+    }, [setLogs, setLoading, iframeRef, setRunTimings]);
 };
 
 /**

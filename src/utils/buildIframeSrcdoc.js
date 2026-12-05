@@ -17,6 +17,9 @@ export const buildIframeSrcdoc = (importLines, transformedCode) => {
     // --| Stop user code from closing the inline <script> tag early (null/undefined safe)
     const escapeScript = (str) => String(str ?? '').replace(/<\/script/gi, '<\\/script');
 
+    // --| Only report a package build time when there is something to import
+    const buildTimeExpression = String(importLines ?? '').trim() ? '(__importsDoneAt ?? __finishedAt) - __runStartedAt' : 'null';
+
     const internalHelpers = `
         const replacer = (${getCircularReplacer?.toString()})();
         const regexAwareReplacer = (key, value) => replacer(key, value instanceof RegExp ? String(value) : value);
@@ -81,15 +84,27 @@ export const buildIframeSrcdoc = (importLines, transformedCode) => {
                 });
 
                 // --| Execution environment
+                // --| Measured inside the sandbox: package imports (build) and user code (run) are timed separately
+                const __runStartedAt = performance.now();
+                let __importsDoneAt = null;
+
                 (async () => {
                     try {
                         ${escapeScript(importLines)}
+
+                        __importsDoneAt = performance.now();
 
                         ${escapeScript(transformedCode)}
                     } catch (e) {
                         sandboxEmit('error', [e]);
                     } finally {
-                        parent.postMessage({ type: 'done' }, '${appOrigin}');
+                        const __finishedAt = performance.now();
+
+                        parent.postMessage({
+                            type: 'done',
+                            buildMs: ${buildTimeExpression},
+                            durationMs: __importsDoneAt === null ? null : __finishedAt - __importsDoneAt
+                        }, '${appOrigin}');
                     }
                 })();
             </script>

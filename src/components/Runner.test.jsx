@@ -118,6 +118,88 @@ describe('🏖️ Runner Component', () => {
         }
     });
 
+    it.each([
+        [{ buildMs: 1240, durationMs: 182.4 }, ['Built in 1.24s', 'Ran in 182ms']],
+        [{ buildMs: null, durationMs: 0.4 }, ['Ran in 400µs']],
+        [{ buildMs: null, durationMs: 0.0005 }, ['Ran in 500ns']],
+        [{ buildMs: null, durationMs: 0 }, ['Ran in <0.1ms']],
+        [{ buildMs: 300, durationMs: null }, ['Built in 300ms']]
+    ])('Shows the build and run time badge for %o', (timings, labels) => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        expect(rtlScreen.queryByRole('status')).not.toBeInTheDocument();
+
+        postFromIframe({ type: 'done', ...timings });
+
+        const badge = rtlScreen.getByRole('status');
+        const parts = [...badge.querySelectorAll('.runner-run-time-part')].map((part) => part.textContent.trim());
+
+        expect(parts).toEqual(labels);
+        expect(badge).toHaveClass('runner-run-time-success');
+        expect(badge.querySelectorAll('svg')).toHaveLength(labels.length);
+    });
+
+    it('Flags the build as cached when the same packages already loaded in this tab', () => {
+        renderWithTheme(<Runner pkg="cache-test-package" initialCode={'import lib from \'cache-test-package\';\nconsole.log(lib);'} />);
+        const runButton = rtlScreen.getByRole('button', { name: /run/i });
+
+        fireEvent.click(runButton);
+        postFromIframe({ type: 'done', buildMs: 400, durationMs: 1 });
+        expect(rtlScreen.getByRole('status')).not.toHaveTextContent(/cached/i);
+
+        fireEvent.click(runButton);
+        postFromIframe({ type: 'done', buildMs: 3, durationMs: 1 });
+        const badge = rtlScreen.getByRole('status');
+        expect(badge).toHaveTextContent(/Built in 3ms/i);
+        expect(badge.querySelector('.runner-run-time-cached')).toHaveTextContent('cached');
+    });
+
+    it('Does not flag a build as cached when the package failed to load', () => {
+        renderWithTheme(<Runner pkg="broken-test-package" initialCode={'import lib from \'broken-test-package\';\nconsole.log(lib);'} />);
+        const runButton = rtlScreen.getByRole('button', { name: /run/i });
+
+        fireEvent.click(runButton);
+        postFromIframe({ type: 'error', args: ['[Package Error]', 'broken-test-package'] });
+        postFromIframe({ type: 'done', buildMs: 400, durationMs: 1 });
+
+        fireEvent.click(runButton);
+        postFromIframe({ type: 'done', buildMs: 380, durationMs: 1 });
+        expect(rtlScreen.getByRole('status')).not.toHaveTextContent(/cached/i);
+    });
+
+    it('Shows no timing badge when the sandbox reports no timings', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        postFromIframe({ type: 'done' });
+        expect(rtlScreen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('Colours the run time badge red when the run logged an error and hides it on Clear Console', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+        fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
+
+        postFromIframe({ type: 'error', args: ['boom'] });
+        postFromIframe({ type: 'done', durationMs: 50 });
+        expect(rtlScreen.getByRole('status')).toHaveClass('runner-run-time-error');
+
+        fireEvent.click(rtlScreen.getByRole('button', { name: /clear console/i }));
+        expect(rtlScreen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('Hides the previous run time while a new run is in progress', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+        const runButton = rtlScreen.getByRole('button', { name: /run/i });
+
+        fireEvent.click(runButton);
+        postFromIframe({ type: 'done', durationMs: 10 });
+        expect(rtlScreen.getByRole('status')).toBeInTheDocument();
+
+        fireEvent.click(runButton);
+        expect(rtlScreen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
     it('Ignores console messages that do not come from the sandbox iframe', () => {
         renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
         const runButton = rtlScreen.getByRole('button', { name: /run/i });

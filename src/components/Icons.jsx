@@ -61,6 +61,54 @@ export const GitHubIcon = () => (
 );
 
 /**
+ * Clock icon for the console run-time badge, drawn with the current text colour.
+ *
+ * @component
+ * @returns {JSX.Element} The clock SVG
+ */
+export const ClockIcon = () => (
+    <svg
+        className="clock-icon"
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 6.5V12l3.5 2.5" />
+    </svg>
+);
+
+/**
+ * Package (box) icon for the console build-time badge, drawn with the current text colour.
+ *
+ * @component
+ * @returns {JSX.Element} The package SVG
+ */
+export const PackageIcon = () => (
+    <svg
+        className="package-icon"
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+        <path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5" />
+    </svg>
+);
+
+/**
  * NpmLogo React component
  *
  * Renders a compact SVG badge for the official npm logo.

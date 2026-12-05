@@ -362,6 +362,68 @@ pre {
     min-height: 0;
 }
 
+.runner-run-time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-end;
+    margin: 6px 8px 2px 0;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--console-bg) 80%, transparent);
+    color: var(--console-text);
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    animation: runner-log-in 0.3s ease-out both;
+}
+
+.runner-run-time-part {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+}
+
+.runner-run-time-part + .runner-run-time-part {
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+}
+
+.runner-run-time-cached {
+    padding: 3px 6px 1px;
+    line-height: 1;
+    border: 1px solid currentcolor;
+    border-radius: 999px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+}
+
+.runner-run-time svg {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.runner-run-time-success {
+    border-color: var(--console-success);
+}
+
+.runner-run-time-success strong,
+.runner-run-time-success svg {
+    color: var(--console-success);
+}
+
+.runner-run-time-error {
+    border-color: var(--console-glow-error);
+}
+
+.runner-run-time-error strong,
+.runner-run-time-error svg {
+    color: var(--console-glow-error);
+}
+
 .runner-log {
     color: var(--console-text);
     border-bottom: 1px solid var(--border);
@@ -924,7 +986,8 @@ body.light .code-bg {
     .runner-console-running,
     .runner-console-success,
     .runner-console-error,
-    .runner-log {
+    .runner-log,
+    .runner-run-time {
         animation: none;
     }
 }

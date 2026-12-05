@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { Spinner, GitHubIcon, NpmLogo } from './Icons';
+import { Spinner, GitHubIcon, ClockIcon, PackageIcon, NpmLogo } from './Icons';
 
 describe('🏖️ Icons', () => {
     it('Renders the spinner SVG inside the loader wrapper', () => {
@@ -20,6 +20,25 @@ describe('🏖️ Icons', () => {
         expect(svg).toHaveAttribute('height', '14');
         expect(svg).toHaveAttribute('fill', 'currentColor');
         expect(svg.querySelector('path')).toBeInTheDocument();
+    });
+
+    it('Renders a decorative clock icon using the current text colour', () => {
+        const { container } = render(<ClockIcon />);
+        const svg = container.querySelector('svg.clock-icon');
+
+        expect(svg).toHaveAttribute('stroke', 'currentColor');
+        expect(svg).toHaveAttribute('aria-hidden', 'true');
+        expect(svg.querySelector('circle')).toBeInTheDocument();
+        expect(svg.querySelector('path')).toHaveAttribute('d', 'M12 6.5V12l3.5 2.5');
+    });
+
+    it('Renders a decorative package icon using the current text colour', () => {
+        const { container } = render(<PackageIcon />);
+        const svg = container.querySelector('svg.package-icon');
+
+        expect(svg).toHaveAttribute('stroke', 'currentColor');
+        expect(svg).toHaveAttribute('aria-hidden', 'true');
+        expect(svg.querySelectorAll('path')).toHaveLength(2);
     });
 
     it('Renders the npm logo with the wordmark and a default height of 14', () => {

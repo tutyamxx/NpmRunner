@@ -111,11 +111,29 @@ describe('🏖️ useRunnerEffects hooks', () => {
         sandboxIframe = document.createElement('iframe');
         document.body.appendChild(sandboxIframe);
 
-        const iframeRef = { current: sandboxIframe };
-        renderHook(() => useIframeListener(setLogs, setLoading, iframeRef));
+        const setRunTimings = vi.fn();
 
-        return { setLogs, setLoading };
+        const iframeRef = { current: sandboxIframe };
+        renderHook(() => useIframeListener(setLogs, setLoading, iframeRef, setRunTimings));
+
+        return { setLogs, setLoading, setRunTimings };
     };
+
+    it.each([
+        [182.4, 182.4],
+        [0, 0],
+        [-5, null],
+        ['182', null],
+        [Number.NaN, null],
+        [null, null]
+    ])('useIframeListener reports done timing %s as %s', (timing, expected) => {
+        const { setLoading, setRunTimings } = setupListener();
+
+        dispatchMessage({ type: 'done', buildMs: timing, durationMs: timing });
+
+        expect(setLoading).toHaveBeenCalledWith(false);
+        expect(setRunTimings).toHaveBeenCalledWith({ buildMs: expected, runMs: expected });
+    });
 
     it('useIframeListener ignores messages not sent by the sandbox iframe', () => {
         const { setLogs, setLoading } = setupListener();

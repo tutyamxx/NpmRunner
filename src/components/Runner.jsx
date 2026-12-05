@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import CodeEditor from './CodeEditor';
-import { Spinner, GitHubIcon } from './Icons';
+import { Spinner, GitHubIcon, ClockIcon, PackageIcon } from './Icons';
 import { version } from '../../package.json';
 import {
     useAutoHideNotification,
@@ -14,6 +14,7 @@ import { buildImports } from '../utils/buildImports';
 import { buildIframeSrcdoc } from '../utils/buildIframeSrcdoc';
 import { transpileTs } from '../utils/transpileTs';
 import { parse } from 'acorn';
+import prettyMilliseconds from 'pretty-ms';
 
 // --| Options for the editor language switch
 const LANGUAGES = [
@@ -42,6 +43,24 @@ const detectLanguage = (code = '') => {
 
 // --| Get Vercel deployment commit (constant for the whole build)
 const commitHash = import.meta.env.VITE_COMMIT_SHA;
+
+// --| Import sets that already finished building in this tab, so the browser serves them from its cache on the next run
+const builtImportSets = new Set();
+
+/**
+ * Formats a build or run time for the console badge with pretty-ms: down to ns/µs under a second, `1.24s` style above.
+ * A zero reading means the time was below the sandbox timer's ~0.1ms resolution, so it is shown as `<0.1ms`.
+ *
+ * @param   {number} durationMs - Run time in milliseconds
+ * @returns {string}            E.g. `<0.1ms`, `400µs`, `182ms` or `1.24s`
+ */
+const formatDuration = (durationMs) => {
+    if (durationMs === 0) {
+        return '<0.1ms';
+    }
+
+    return prettyMilliseconds(durationMs, durationMs < 1000 ? { formatSubMilliseconds: true, unitCount: 1 } : { secondsDecimalDigits: 2 });
+};
 
 /**
  * Builds console lines for an acorn syntax error: the message, the offending line with a caret under the column, and a hint.
@@ -96,6 +115,9 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
     const [runOutcome, setRunOutcome] = useState('idle');
     const [wasLoading, setWasLoading] = useState(loading);
     const [runCount, setRunCount] = useState(0);
+    const [runTimings, setRunTimings] = useState(null);
+    const [isBuildCached, setIsBuildCached] = useState(false);
+    const pendingImportLinesRef = useRef('');
 
     // --| Changing the key remounts the iframe, killing whatever is still running inside it
     const [iframeKey, setIframeKey] = useState(0);
@@ -129,7 +151,17 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
         consoleElement.style.animation = '';
     }, [runCount]);
 
-    useIframeListener(setLogs, setLoading, iframeRef);
+    useIframeListener(setLogs, setLoading, iframeRef, setRunTimings);
+
+    // --| Remember packages that loaded fine, so the next run with the same imports is flagged as cached
+    useEffect(() => {
+        const importLines = pendingImportLinesRef.current;
+        const failedToLoad = logs.some((log) => log?.text === '[Package Error]');
+
+        if (importLines && typeof runTimings?.buildMs === 'number' && !failedToLoad) {
+            builtImportSets.add(importLines);
+        }
+    }, [runTimings, logs]);
 
     const stopStuckRun = useEffectEvent(() => {
         setIframeKey((key) => key + 1);
@@ -183,6 +215,8 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
         }
 
         const { importLines, transformedCode } = buildImports(jsCode);
+        pendingImportLinesRef.current = importLines?.trim() ?? '';
+        setIsBuildCached(builtImportSets.has(pendingImportLinesRef.current));
         iframeRef.current.srcdoc = buildIframeSrcdoc(importLines, transformedCode);
     };
 
@@ -195,8 +229,13 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
         }
     };
 
-    const run = () => {
+    const clearConsole = () => {
         setLogs([]);
+        setRunTimings(null);
+    };
+
+    const run = () => {
+        clearConsole();
         setNotification('');
         setLoading(true);
         setRunOutcome('running');
@@ -257,7 +296,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                     </div>
 
                     <button onClick={() => setCode('')} className="runner-action">📝 Clear Editor</button>
-                    <button onClick={() => setLogs([])} className="runner-action">🧹 Clear Console</button>
+                    <button onClick={clearConsole} className="runner-action">🧹 Clear Console</button>
                     <button onClick={toggleTheme} className="runner-action">
                         {isDark ? '🌖 Light' : '🌘 Dark'} Theme
                     </button>
@@ -284,6 +323,22 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
                         </div>
                     ))}
                 </pre>
+
+                {!loading && (runTimings?.buildMs ?? runTimings?.runMs ?? null) !== null && (
+                    <div className={`runner-run-time runner-run-time-${runOutcome}`} role="status">
+                        {runTimings?.buildMs !== null && (
+                            <span className="runner-run-time-part">
+                                <PackageIcon /> Built in <strong>{formatDuration(runTimings.buildMs)}</strong>
+                                {isBuildCached && <span className="runner-run-time-cached" title="Packages were already loaded in this tab">cached</span>}
+                            </span>
+                        )}
+                        {runTimings?.runMs !== null && (
+                            <span className="runner-run-time-part">
+                                <ClockIcon /> Ran in <strong>{formatDuration(runTimings.runMs)}</strong>
+                            </span>
+                        )}
+                    </div>
+                )}
 
                 {/* Footer */}
                 <div className="runner-footer">

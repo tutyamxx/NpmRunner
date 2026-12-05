@@ -86,6 +86,23 @@ describe('🏖️ buildIframeSrcdoc', () => {
         expect(result).toContain(`parent.postMessage({ type: 'done' }, '${mockOrigin}')`);
     });
 
+    it('Times the package imports and the user code separately when done', () => {
+        result = buildIframeSrcdoc('const lib = await __load("lib");', 'console.log(lib);');
+
+        expect(result).toContain('const __runStartedAt = performance.now();');
+        expect(result.indexOf('const lib = await __load')).toBeLessThan(result.indexOf('__importsDoneAt = performance.now();'));
+        expect(result.indexOf('__importsDoneAt = performance.now();')).toBeLessThan(result.indexOf('console.log(lib);'));
+        expect(result).toContain('buildMs: (__importsDoneAt ?? __finishedAt) - __runStartedAt');
+        expect(result).toContain('durationMs: __importsDoneAt === null ? null : __finishedAt - __importsDoneAt');
+        expect(result).toContain(`}, '${mockOrigin}');`);
+    });
+
+    it('Reports no build time when there is nothing to import', () => {
+        result = buildIframeSrcdoc('  ', 'console.log(1);');
+
+        expect(result).toContain('buildMs: null,');
+    });
+
     it('Handles null or undefined transformedCode safely', () => {
         result = buildIframeSrcdoc('', null);
 

@@ -152,20 +152,21 @@ export const getCircularReplacer = () => {
  * Custom React hook to listen for `postMessage` events from an iframe and update logs and loading state.
  *
  * This hook:
- * - Listens for messages posted to `window`.
+ * - Listens for messages posted to `window`, ignoring any not sent by the sandbox iframe.
  * - Safely formats arguments, including handling circular references.
  * - Updates a logs state array with objects containing `type` ('log' | 'error') and formatted `text`.
  * - Stops a loading state when a message of type `'done'` is received.
  *
  * @param {function(Array<{type: string, text: string}>): void} setLogs    - State setter for logs array.
  * @param {function(boolean): void}                             setLoading - State setter for loading indicator.
+ * @param {{current: HTMLIFrameElement | null}}                 iframeRef  - Ref to the sandbox iframe allowed to post messages.
  *
  * @example
  * const [logs, setLogs] = useState([]);
  * const [loading, setLoading] = useState(true);
- * useIframeListener(setLogs, setLoading);
+ * useIframeListener(setLogs, setLoading, iframeRef);
  */
-export const useIframeListener = (setLogs, setLoading) => {
+export const useIframeListener = (setLogs, setLoading, iframeRef) => {
     useEffect(() => {
         // --| Helper to safely stringify objects/arrays with circular references
         const formatArg = (arg) => {
@@ -179,6 +180,11 @@ export const useIframeListener = (setLogs, setLoading) => {
         };
 
         const messageHandler = (msgEvent) => {
+            // --| Only trust messages coming from our own sandbox iframe
+            if (!msgEvent?.source || msgEvent.source !== iframeRef?.current?.contentWindow) {
+                return;
+            }
+
             const args = msgEvent?.data?.args ?? [];
             const type = msgEvent?.data?.type ?? 'log';
 
@@ -195,7 +201,7 @@ export const useIframeListener = (setLogs, setLoading) => {
         window.addEventListener('message', messageHandler);
 
         return () => window.removeEventListener('message', messageHandler);
-    }, [setLogs, setLoading]);
+    }, [setLogs, setLoading, iframeRef]);
 };
 
 /**

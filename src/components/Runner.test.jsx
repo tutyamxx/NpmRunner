@@ -20,6 +20,9 @@ vi.mock('@monaco-editor/react', () => ({
 // --| Wrapper helper
 const renderWithTheme = (ui) => render(<ThemeProvider>{ui}</ThemeProvider>);
 
+// --| Simulate a message posted by the sandbox iframe (or a custom source)
+const postFromIframe = (data, source = document.getElementById('runner-iframe')?.contentWindow) => fireEvent(window, new MessageEvent('message', { data, source }));
+
 describe('🏖️ Runner Component', () => {
     beforeEach(() => {
         vi.restoreAllMocks();
@@ -52,7 +55,7 @@ describe('🏖️ Runner Component', () => {
         expect(spinner).toBeInTheDocument();
 
         // --| Simulate iframe sending 'done' message
-        fireEvent(window, new MessageEvent('message', { data: { type: 'done' } }));
+        postFromIframe({ type: 'done' });
         expect(runButton).not.toBeDisabled();
         expect(runButton).toHaveTextContent(/run/i);
     });
@@ -69,11 +72,23 @@ describe('🏖️ Runner Component', () => {
         const runButton = rtlScreen.getByRole('button', { name: /run/i });
         fireEvent.click(runButton);
 
-        fireEvent(window, new MessageEvent('message', { data: { type: 'log', args: ['hi'] } }));
+        postFromIframe({ type: 'log', args: ['hi'] });
         expect(document.querySelector('.runner-logs')).toHaveTextContent(/hi/i);
 
         fireEvent.click(rtlScreen.getByRole('button', { name: /clear console/i }));
         expect(document.querySelector('.runner-logs')).toBeEmptyDOMElement();
+    });
+
+    it('Ignores console messages that do not come from the sandbox iframe', () => {
+        renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
+        const runButton = rtlScreen.getByRole('button', { name: /run/i });
+        fireEvent.click(runButton);
+
+        postFromIframe({ type: 'log', args: ['spoofed'] }, window);
+        postFromIframe({ type: 'done' }, null);
+
+        expect(document.querySelector('.runner-logs')).toBeEmptyDOMElement();
+        expect(runButton).toBeDisabled();
     });
 
     it.each([
@@ -117,7 +132,7 @@ describe('🏖️ Runner Component', () => {
         const logsContainer = document.querySelector('.runner-logs');
         expect(logsContainer).toBeInTheDocument();
 
-        fireEvent(window, new MessageEvent('message', { data: { type: 'log', args: ['hi'] } }));
+        postFromIframe({ type: 'log', args: ['hi'] });
         await waitFor(() => expect(logsContainer).toHaveTextContent(/hi/i));
     });
 
@@ -131,7 +146,7 @@ describe('🏖️ Runner Component', () => {
         const spinner = runButton.querySelector('svg');
         expect(spinner).toBeInTheDocument();
 
-        fireEvent(window, new MessageEvent('message', { data: { type: 'done' } }));
+        postFromIframe({ type: 'done' });
 
         await waitFor(() => {
             const spinnerCheck = runButton.querySelector('svg');
@@ -151,8 +166,8 @@ describe('🏖️ Runner Component', () => {
         fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
         expect(consolePanel).toHaveClass('runner-console-running');
 
-        fireEvent(window, new MessageEvent('message', { data: { type: 'log', args: ['hi'] } }));
-        fireEvent(window, new MessageEvent('message', { data: { type: 'done' } }));
+        postFromIframe({ type: 'log', args: ['hi'] });
+        postFromIframe({ type: 'done' });
         expect(consolePanel).toHaveClass('runner-console-success');
     });
 
@@ -160,8 +175,8 @@ describe('🏖️ Runner Component', () => {
         renderWithTheme(<Runner pkg="test-package" initialCode="console.log('hi')" />);
 
         fireEvent.click(rtlScreen.getByRole('button', { name: /run/i }));
-        fireEvent(window, new MessageEvent('message', { data: { type: 'error', args: ['boom'] } }));
-        fireEvent(window, new MessageEvent('message', { data: { type: 'done' } }));
+        postFromIframe({ type: 'error', args: ['boom'] });
+        postFromIframe({ type: 'done' });
 
         expect(document.querySelector('.runner-console')).toHaveClass('runner-console-error');
     });

@@ -65,6 +65,54 @@ describe('🏖️ Sandbox Component', () => {
         });
     });
 
+    const renderSandbox = () => render(
+        <MemoryRouter initialEntries={['/sandbox/test-package']}>
+            <Routes>
+                <Route path="/sandbox/*" element={<Sandbox />} />
+            </Routes>
+        </MemoryRouter>
+    );
+
+    it('Strips dangerous HTML from the README', async () => {
+        globalThis.fetch = mockFetch({
+            readme: [
+                '# Safe Title',
+                '',
+                '<img src="x.png" alt="logo" onerror="alert(1)">',
+                '<a href="javascript:alert(1)">bad link</a>',
+                '<iframe src="https://evil.example"></iframe>',
+                '<form action="https://evil.example"><input name="password"></form>',
+                '<style>body { display: none; }</style>',
+                '<script>alert(1)</script>',
+                '<div onclick="alert(1)" style="position: fixed">styled</div>'
+            ].join('\n')
+        });
+
+        const { container } = renderSandbox();
+        await waitFor(() => expect(rtlScreen.getByText('Safe Title')).toBeInTheDocument());
+
+        expect(container.querySelector('iframe, form, input:not(.search-input):not([disabled]), style, script')).toBeNull();
+        expect(container.querySelector('[onerror], [onclick], [style]')).toBeNull();
+        expect(rtlScreen.getByText('bad link')).not.toHaveAttribute('href', expect.stringMatching(/^javascript/i));
+        expect(rtlScreen.getByAltText('logo')).toBeInTheDocument();
+    });
+
+    it('Keeps safe README HTML and math markup', async () => {
+        globalThis.fetch = mockFetch({
+            readme: [
+                '<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="dark.png"><img src="light.png" alt="brand" width="200"></picture></p>',
+                '',
+                'Inline math $a^2$ here.'
+            ].join('\n')
+        });
+
+        const { container } = renderSandbox();
+        await waitFor(() => expect(rtlScreen.getByAltText('brand')).toHaveAttribute('width', '200'));
+
+        expect(container.querySelector('p[align="center"] picture source')).toHaveAttribute('srcset', 'dark.png');
+        expect(container.querySelector('code.language-math.math-inline')).toHaveTextContent('a^2');
+    });
+
     it('Uses default code if no import blocks', async () => {
         globalThis.fetch = mockFetch({
             readme: `

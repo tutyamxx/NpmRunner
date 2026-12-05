@@ -98,16 +98,40 @@ describe('🏖️ useRunnerEffects hooks', () => {
         expect(setCode).not.toHaveBeenCalled();
     });
 
-    const dispatchMessage = data => act(() => window.dispatchEvent(new MessageEvent('message', { data })));
+    let sandboxIframe = null;
+
+    afterEach(() => sandboxIframe?.remove());
+
+    const dispatchMessage = (data, source = sandboxIframe?.contentWindow) => act(() => window.dispatchEvent(new MessageEvent('message', { data, source })));
 
     const setupListener = () => {
         const setLogs = vi.fn();
         const setLoading = vi.fn();
 
-        renderHook(() => useIframeListener(setLogs, setLoading));
+        sandboxIframe = document.createElement('iframe');
+        document.body.appendChild(sandboxIframe);
+
+        const iframeRef = { current: sandboxIframe };
+        renderHook(() => useIframeListener(setLogs, setLoading, iframeRef));
 
         return { setLogs, setLoading };
     };
+
+    it('useIframeListener ignores messages not sent by the sandbox iframe', () => {
+        const { setLogs, setLoading } = setupListener();
+        const otherIframe = document.createElement('iframe');
+        document.body.appendChild(otherIframe);
+
+        // --| No source (e.g. window.postMessage from page / extension)
+        dispatchMessage({ type: 'log', args: ['spoofed'] }, null);
+        // --| Another frame or popup
+        dispatchMessage({ type: 'error', args: ['spoofed'] }, otherIframe.contentWindow);
+        dispatchMessage({ type: 'done' }, window);
+
+        expect(setLogs).not.toHaveBeenCalled();
+        expect(setLoading).not.toHaveBeenCalled();
+        otherIframe.remove();
+    });
 
     it('useIframeListener handles log, done, error, null, undefined and circular args', () => {
         const { setLogs, setLoading } = setupListener();

@@ -129,7 +129,7 @@ const Runner = ({ pkg = defaultPkg, initialCode }) => {
         consoleElement.style.animation = '';
     }, [runCount]);
 
-    useIframeListener(setLogs, setLoading);
+    useIframeListener(setLogs, setLoading, iframeRef);
     useInitialCodeUpdate(initialCode, code, setCode);
 
     /**

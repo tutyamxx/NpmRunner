@@ -39,16 +39,19 @@
 
 - 🏖️ Load any npm package by `URL`
 - 🏖️ Scoped packages are supported [Read Limitations](#️-limitations)
-- 🏖️ Automatically fetch and render its `README` with `HTML`, `Math Formulas` and `Emoji` support
+- 🏖️ Automatically fetch and render its `README` with sanitized `HTML`, `KaTeX` math formulas (`$...$` / `$$...$$`) and `Emoji` support
+- 🏖️ Package info strip: latest version, weekly downloads, license, last published date and unpacked size
 - 🏖️ Auto-import sample code from `README` into the `IDE`, if present
 - 🏖️ Dynamic `ESM` loading, with `CommonJS (require)` support
 - 🏖️ Run `JavaScript` or `TypeScript` safely inside a `sandboxed` iframe
 - 🏖️ Smart language detection: the `IDE` switches to `JavaScript` or `TypeScript` automatically based on the `README` sample code
 - 🏖️ Monaco Editor (`VS Code–like experience`) in browser
+- 🏖️ `IntelliSense` autocomplete with automatic type acquisition for imported / required packages
 - 🏖️ See console output and errors in real time
-- 🏖️ Clear editor & clear console buttons
+- 🏖️ Console glow feedback on success / error
+- 🏖️ Clear editor &amp; clear console buttons
 - 🏖️ Toggle between `Dark` / `Light` themes
-- 🏖️ Shareable `URLs` per package
+- 🏖️ Shareable `URLs` per package, with a one-click share button
 - 🏖️ Test packages without installing anything locally
 - 🏖️ Works with almost all packages (`WIP here`, trying to make almost all of them load)
 
@@ -63,6 +66,7 @@
 
 Example usage:
 
+- [https://npmrunner.com/sandbox/ml-distance](https://npmrunner.com/sandbox/ml-distance)
 - [https://npmrunner.com/sandbox/@slidoapp/qrcode](https://npmrunner.com/sandbox/%40slidoapp%2Fqrcode)
 - [https://npmrunner.com/sandbox/anser](https://npmrunner.com/sandbox/anser)
 - [https://npmrunner.com/sandbox/orc-me](https://npmrunner.com/sandbox/orc-me)

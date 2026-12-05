@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 
 import { fixGithubUrl } from '../utils/urlFixer';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import remarkEmoji from 'remark-emoji';
 import remarkMath from 'remark-math';
@@ -15,6 +16,22 @@ import { useFetchReadme, defaultPkg } from '../hooks/useRunnerEffects';
 import { useNpmSearch } from '../hooks/useNpmSearch';
 import { usePackageRepository } from '../hooks/usePackageRepository';
 import { useRef, useState, useEffect } from 'react';
+
+/**
+ * Sanitize schema for README HTML: GitHub-like defaults, plus the math classes
+ * rehype-katex needs and `<picture>`/`<source>` used for light/dark logos.
+ *
+ * @type {import('rehype-sanitize').Options}
+ */
+const readmeSanitizeSchema = {
+    ...defaultSchema,
+    tagNames: [...(defaultSchema.tagNames ?? []), 'picture', 'source'],
+    attributes: {
+        ...defaultSchema.attributes,
+        code: [['className', /^language-./, 'math-inline', 'math-display']],
+        source: ['srcSet', 'media', 'type']
+    }
+};
 
 /**
  * Sandbox component that fetches the README of an NPM package
@@ -116,7 +133,7 @@ const Sandbox = () => {
                 <PackageInfo key={currentPkg} pkg={currentPkg} />
 
                 <ReactMarkdown
-                    rehypePlugins={[rehypeRaw, rehypeKatex]}
+                    rehypePlugins={[rehypeRaw, [rehypeSanitize, readmeSanitizeSchema], rehypeKatex]}
                     remarkPlugins={[remarkGfm, remarkEmoji, remarkMath]}
                     components={{
                         img: (props) => (

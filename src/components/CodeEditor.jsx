@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import PropTypes from 'prop-types';
+import { useTypeAcquisition } from '../hooks/useTypeAcquisition';
+import { getLanguageDefaults } from '../utils/typeAcquisition';
 
 // --| Default editor options for all instances of the Monaco Editor
 const EDITOR_OPTIONS = {
@@ -26,25 +29,31 @@ const EDITOR_OPTIONS = {
 // --| Monaco language ids for the runner's language switch
 const MONACO_LANGUAGES = { js: 'javascript', ts: 'typescript' };
 
+// --| Model paths for each language, so imports resolve against the type files added under file:///node_modules
+const MODEL_PATHS = { js: 'file:///main.js', ts: 'file:///main.ts' };
+
 /**
- * Configures the TS checker before the editor mounts: modern targets so top-level await is allowed,
- * and npm imports are not flagged as missing modules (their types are never loaded).
+ * Configures the TS and JS checkers before the editor mounts: modern targets so top-level await is allowed,
+ * node module resolution so downloaded package types are found, and npm imports without types are not flagged as missing.
  *
  * @param {Object} monaco - The Monaco namespace
  */
 const configureTypeScript = (monaco) => {
     const typescript = monaco?.typescript ?? monaco?.languages?.typescript;
 
-    typescript?.typescriptDefaults?.setCompilerOptions({
-        target: typescript?.ScriptTarget?.ESNext,
-        module: typescript?.ModuleKind?.ESNext,
-        moduleResolution: typescript?.ModuleResolutionKind?.NodeJs,
-        allowNonTsExtensions: true,
-        esModuleInterop: true
-    });
+    for (const languageDefaults of getLanguageDefaults(monaco)) {
+        languageDefaults.setCompilerOptions({
+            target: typescript?.ScriptTarget?.ESNext,
+            module: typescript?.ModuleKind?.ESNext,
+            moduleResolution: typescript?.ModuleResolutionKind?.NodeJs,
+            allowNonTsExtensions: true,
+            allowJs: true,
+            esModuleInterop: true
+        });
 
-    // --| 2307/2792: Cannot find module
-    typescript?.typescriptDefaults?.setDiagnosticsOptions({ diagnosticCodesToIgnore: [2307, 2792] });
+        // --| 2307/2792: Cannot find module
+        languageDefaults.setDiagnosticsOptions({ diagnosticCodesToIgnore: [2307, 2792] });
+    }
 };
 
 // --| Dimmed light theme matching the app's light palette, instead of Monaco's pure white 'vs'
@@ -92,21 +101,52 @@ const WRAPPER_PROPS = { 'data-testid': 'monaco-editor' };
  * - theme: 'light' | 'dark'
  * - language: 'js' | 'ts'
  * - onEditorMount: optional callback to get editor instance
+ *
+ * Downloads type definitions for imported packages so the editor can autocomplete their API.
  */
-const CodeEditor = ({ code, setCode, theme = 'dark', language = 'js', onEditorMount }) => (
-    <Editor
-        wrapperProps={WRAPPER_PROPS}
-        height="100%"
-        language={MONACO_LANGUAGES[language] ?? MONACO_LANGUAGES.js}
-        theme={theme === 'dark' ? 'vs-dark' : LIGHT_THEME_NAME}
-        value={code ?? ''}
-        loading={null}
-        options={EDITOR_OPTIONS}
-        onChange={(value) => setCode(value ?? '')}
-        beforeMount={handleBeforeMount}
-        onMount={onEditorMount}
-    />
-);
+const CodeEditor = ({ code, setCode, theme = 'dark', language = 'js', onEditorMount }) => {
+    const [monacoInstance, setMonacoInstance] = useState(null);
+    const modelPath = MODEL_PATHS[language] ?? MODEL_PATHS.js;
+    useTypeAcquisition(monacoInstance, code);
+
+    // --| Monaco keeps one model per path and reuses it, so a new package or a JS/TS switch could show stale code: sync it once per model.
+    // --| Typing is already synced by the editor, so code is left out of the deps on purpose.
+    useEffect(() => {
+        const editorModel = monacoInstance?.editor?.getModel?.(monacoInstance?.Uri?.parse?.(modelPath));
+
+        if (editorModel && editorModel.getValue() !== (code ?? '')) {
+            editorModel.setValue(code ?? '');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [monacoInstance, modelPath]);
+
+    /**
+     * Keeps the Monaco namespace for type acquisition, then forwards the mount to the parent.
+     *
+     * @param {Object} editor - The editor instance
+     * @param {Object} monaco - The Monaco namespace
+     */
+    const handleMount = (editor, monaco) => {
+        setMonacoInstance((current) => current ?? monaco);
+        onEditorMount?.(editor, monaco);
+    };
+
+    return (
+        <Editor
+            wrapperProps={WRAPPER_PROPS}
+            height="100%"
+            path={modelPath}
+            language={MONACO_LANGUAGES[language] ?? MONACO_LANGUAGES.js}
+            theme={theme === 'dark' ? 'vs-dark' : LIGHT_THEME_NAME}
+            value={code ?? ''}
+            loading={null}
+            options={EDITOR_OPTIONS}
+            onChange={(value) => setCode(value ?? '')}
+            beforeMount={handleBeforeMount}
+            onMount={handleMount}
+        />
+    );
+};
 
 CodeEditor.propTypes = {
     code: PropTypes.string.isRequired,

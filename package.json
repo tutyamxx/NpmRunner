@@ -1,7 +1,7 @@
 {
   "name": "npm-runner",
   "private": true,
-  "version": "1.4.6",
+  "version": "1.4.7",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "tutyamxx",
   "type": "module",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
+    "@typescript/ata": "^0.9.8",
     "acorn": "^8.19.0",
     "esbuild-wasm": "^0.28.2",
     "katex": "^0.19.1",
@@ -33,7 +34,8 @@
     "rehype-raw": "^7.0.0",
     "remark-emoji": "^5.0.2",
     "remark-gfm": "^4.0.1",
-    "remark-math": "^6.0.0"
+    "remark-math": "^6.0.0",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
